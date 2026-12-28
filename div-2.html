@@ -132,20 +132,20 @@
   <main>
     <!-- MASTER KPI BAR -->
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">Active Live Pipeline</div><div class="kpi-value">1,103</div><div class="kpi-sub">Initial: 1,192 | 81 DSE / 25 DSM</div></div>
-      <div class="kpi-card"><div class="kpi-label">DEC MTD Inquiry / Retail</div><div class="kpi-value">932 / 171</div><div class="kpi-sub">MTD Ratio: 18.3% | FY26-27: 24.0%</div></div>
-      <div class="kpi-card"><div class="kpi-label">Projected Month-End</div><div class="kpi-value" id="kpiProjTop">482</div><div class="kpi-sub" id="kpiProjSub">171 Actual + 311 Predicted</div></div>
-      <div class="kpi-card"><div class="kpi-label">PTEREX Actual Lost</div><div class="kpi-value" id="kpiLossTop">133</div><div class="kpi-sub">HD: 12 | LMD: 121 | SUB5T: 0</div></div>
-      <div class="kpi-card"><div class="kpi-label">Follow-Ups (DEC MTD)</div><div class="kpi-value">6,129</div><div class="kpi-sub">JCP: 93% New / 108% Existing TP</div></div>
-      <div class="kpi-card"><div class="kpi-label">Closing Stock (27 Dec)</div><div class="kpi-value">919</div><div class="kpi-sub">Physical: 180 | Transit: 739</div></div>
+      <div class="kpi-card"><div class="kpi-label" id="lblKpiPipe">Active Live Pipeline</div><div class="kpi-value" id="kpiPipeTop">1,103</div><div class="kpi-sub" id="subPipeTop">Initial: 1,192 | 81 DSE / 25 DSM</div></div>
+      <div class="kpi-card"><div class="kpi-label" id="lblKpiRet">DEC MTD Net Retail</div><div class="kpi-value" id="kpiRetTop">171</div><div class="kpi-sub" id="subRetTop">LMD / HD / Invoices</div></div>
+      <div class="kpi-card"><div class="kpi-label" id="lblKpiFy">FY 2026-27 YTD (Inq / Ret)</div><div class="kpi-value" id="kpiFyTop">6,340 / 1,523</div><div class="kpi-sub" id="subFyTop">Conversion: 24.0%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Projected Month-End (All)</div><div class="kpi-value" id="kpiProjTop">482</div><div class="kpi-sub" id="kpiProjSub">171 Actual + 311 Predicted</div></div>
+      <div class="kpi-card"><div class="kpi-label">PTEREX Actual Lost (All)</div><div class="kpi-value" id="kpiLossTop">133</div><div class="kpi-sub">HD: 12 | LMD: 121 | SUB5T: 0</div></div>
+      <div class="kpi-card"><div class="kpi-label" id="lblKpiFup">FY 2026-27 Follow-Ups</div><div class="kpi-value" id="kpiFupTop">70,753</div><div class="kpi-sub" id="subFupTop">DEC MTD National: 6,129</div></div>
     </div>
 
     <!-- NATIONAL DIVISIONAL MATRIX -->
     <div class="card" id="sec-divmatrix">
       <div class="card-header">
         <div>
-          <div class="card-title">National Divisional Matrix (DIV-1, DIV-2, DIV-3, DIV-4 &amp; HOD)</div>
-          <div class="card-sub">Click any Division row to filter all Detail Tables below. Auto-calculated from Retail, Pipeline &amp; FY Data.</div>
+          <div class="card-title" id="title-divMatrix">National Divisional Matrix (DIV-1, DIV-2, DIV-3, DIV-4 &amp; HOD)</div>
+          <div class="card-sub" id="sub-divMatrix">Click any Division row to filter all KPIs, Charts &amp; Detail Tables below.</div>
         </div>
         <button class="btn-sm" onclick="exportDivMatrixCSV()">CSV</button>
       </div>
@@ -576,6 +576,7 @@
         document.getElementById('drillBanner').classList.remove('show');
       }
       renderRetailDetail(); renderPipeDetail(); renderFyDetail();
+      renderTopScope();
       if (activeParts.length) document.getElementById('detailSection').scrollIntoView({ behavior:'smooth', block:'start' });
     }
 
@@ -584,7 +585,7 @@
         if (document.getElementById(id)) document.getElementById(id).value = '';
       });
       document.getElementById('drillBanner').classList.remove('show');
-      if (rerender) { renderRetailDetail(); renderPipeDetail(); renderFyDetail(); }
+      if (rerender) { renderRetailDetail(); renderPipeDetail(); renderFyDetail(); renderTopScope(); }
     }
 
     function addRow(key) {
@@ -778,6 +779,62 @@
       });
     }
 
+    function renderTopScope() {
+      const div = (document.getElementById('gDiv') && document.getElementById('gDiv').value) || '';
+      const area = (document.getElementById('gArea') && document.getElementById('gArea').value) || '';
+      const scopeLabel = div ? div : (state.retail.length < 150 ? (state.retail[0]?.div || 'Division') : 'National');
+
+      const dseSub = state.dse.filter(r => (!div || (r.div||'OTHER')===div) && (!area || r.area===area));
+      const retSub = state.retail.filter(r => (!div || (r.div||'OTHER')===div) && (!area || r.area===area));
+      const fySub = state.fyConv.filter(r => r.fy==='FY 2026-27 YTD' && (!div || (r.div||'OTHER')===div) && (!area || r.area===area));
+
+      const pInit = dseSub.reduce((s,r)=>s+r.init,0);
+      const pAct = dseSub.reduce((s,r)=>s+r.enq+r.bp+r.conf+r.fa+r.fc,0);
+      const rNet = retSub.reduce((s,r)=>s+(Number(r.qty)||0),0);
+      const rLmd = retSub.filter(r=>r.vertical==='LMD').reduce((s,r)=>s+(Number(r.qty)||0),0);
+      const rHd = retSub.filter(r=>r.vertical==='HD').reduce((s,r)=>s+(Number(r.qty)||0),0);
+      const fyE = fySub.reduce((s,r)=>s+r.enq,0);
+      const fyR = fySub.reduce((s,r)=>s+r.ret,0);
+      const fyF = fySub.reduce((s,r)=>s+r.fup,0);
+      const fyPct = fyE ? (fyR/fyE*100).toFixed(1)+'%' : '0.0%';
+
+      document.getElementById('lblKpiPipe').innerText = `Active Live Pipeline (${scopeLabel})`;
+      document.getElementById('kpiPipeTop').innerText = pAct.toLocaleString();
+      document.getElementById('subPipeTop').innerText = `Initial: ${pInit.toLocaleString()} | ${dseSub.length} DSEs`;
+
+      document.getElementById('lblKpiRet').innerText = `DEC MTD Net Retail (${scopeLabel})`;
+      document.getElementById('kpiRetTop').innerText = rNet.toLocaleString();
+      document.getElementById('subRetTop').innerText = `LMD: ${rLmd} | HD: ${rHd}`;
+
+      document.getElementById('lblKpiFy').innerText = `FY 2026-27 YTD (${scopeLabel})`;
+      document.getElementById('kpiFyTop').innerText = `${fyE.toLocaleString()} / ${fyR.toLocaleString()}`;
+      document.getElementById('subFyTop').innerText = `Conversion: ${fyPct}`;
+
+      document.getElementById('lblKpiFup').innerText = `FY 2026-27 Follow-Ups (${scopeLabel})`;
+      document.getElementById('kpiFupTop').innerText = fyF.toLocaleString();
+
+      document.getElementById('title-divMatrix').innerText = div ? `Divisional Matrix — ${div}` : (state.retail.length < 150 ? `Divisional Matrix — ${scopeLabel}` : 'National Divisional Matrix (DIV-1, DIV-2, DIV-3, DIV-4 & HOD)');
+
+      // Update Division-scoped Charts
+      const aggR = fn => { const m={}; retSub.forEach(r=>{ const k=fn(r); m[k]=(m[k]||0)+(Number(r.qty)||0); }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+      const rm=aggR(r=>r.mpg), rv=aggR(r=>r.vertical), rs=aggR(r=>r.primSeg), rt=aggR(r=>r.tonnage);
+      drawChart('chartRetModel', rm.map(x=>x[0]), [{label:'Net Retail',data:rm.map(x=>x[1]),backgroundColor:'#2563eb'}], false, val=>drillDetail('dp-retail','fRModel',val,'Retail Model'));
+      drawChart('chartRetLmdHd', rv.map(x=>x[0]), [{label:'Net Retail',data:rv.map(x=>x[1]),backgroundColor:['#0d9488','#2563eb']}], false, val=>drillDetail('dp-retail','fRVert',val,'Vertical'));
+      drawChart('chartRetSeg', rs.map(x=>x[0]), [{label:'Net Retail',data:rs.map(x=>x[1]),backgroundColor:'#7c3aed'}], false, val=>drillDetail('dp-retail','fRSeg',val,'Segment'));
+      drawChart('chartRetTon', rt.map(x=>x[0]), [{label:'Net Retail',data:rt.map(x=>x[1]),backgroundColor:'#0d9488'}], false, val=>drillDetail('dp-retail','fRTon',val,'Tonnage'));
+
+      const dsmTot = {};
+      fySub.forEach(r=>{ if(!dsmTot[r.dsm]) dsmTot[r.dsm]={e:0,r:0}; dsmTot[r.dsm].e+=r.enq; dsmTot[r.dsm].r+=r.ret; });
+      const topFyDsm = Object.entries(dsmTot).sort((a,b)=>b[1].e-a[1].e).slice(0,12);
+      drawChart('chartFYDsmConv', topFyDsm.map(x=>x[0]), [
+        {label:'Enquiry',data:topFyDsm.map(x=>x[1].e),backgroundColor:'#3b82f6'},{label:'Retail',data:topFyDsm.map(x=>x[1].r),backgroundColor:'#16a34a'}
+      ], false, val=>drillDetail('dp-fy','fFyDsm',val,'FY DSM'));
+
+      drawChart('chartShareOrg', ['FY26-27 Enquiry','FY26-27 Retail','Active Pipeline','DEC Net Retail'], [
+        {label: scopeLabel, data:[fyE, fyR, pAct, rNet], backgroundColor:['#2563eb','#16a34a','#0d9488','#f59e0b']}
+      ]);
+    }
+
     function aggRet(fn) {
       const m = {}; state.retail.forEach(r => { const k=fn(r); m[k]=(m[k]||0)+(Number(r.qty)||0); });
       return Object.entries(m).sort((a,b)=>b[1]-a[1]);
@@ -839,6 +896,7 @@
 
       renderDivMatrix(); renderFunnel(); renderFySummary(); const enrichedMpg = renderPrediction(); renderSourceTable(); const lossRes = renderLossTable();
       renderRetailDetail(); renderPipeDetail(); renderFyDetail();
+      renderTopScope();
 
       drawChart('chartAgeing', ['0–30d','31–60d','61–90d','>91d'], [
         {label:'Enq',data:[334,184,91,7],backgroundColor:'#3b82f6'},{label:'BP',data:[225,84,40,12],backgroundColor:'#8b5cf6'},{label:'Conf',data:[65,15,3,1],backgroundColor:'#10b981'},{label:'FinAw',data:[5,1,0,1],backgroundColor:'#f59e0b'},{label:'FinClr',data:[3,10,0,22],backgroundColor:'#06b6d4'}
