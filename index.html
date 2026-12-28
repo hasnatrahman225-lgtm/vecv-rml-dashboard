@@ -116,14 +116,18 @@
     <a class="jump-pill" href="#sec-retail">6. Retail (4 Tables)</a>
     <a class="jump-pill" href="#sec-followup">7. Follow-Up &amp; Logistics</a>
     <a class="jump-pill" href="#detailSection">8. Detail Data</a>
-    <span style="margin-left:auto;font-size:0.78rem;font-weight:700;color:#0f172a;">Global Filter:</span>
-    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Division: <select id="gDiv" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All Divisions</option></select></label>
-    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">DSM: <select id="gDsm" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All DSMs</option></select></label>
-    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">DSE/TSE: <select id="gDse" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All DSE / TSEs</option></select></label>
-    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Segment: <select id="gSeg" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All Segments</option></select></label>
-    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Tonnage: <select id="gTon" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All Tonnages</option></select></label>
-    <button class="btn-sm" onclick="clearAllDetailFilters()">Reset</button>
   </nav>
+  <div style="background:#f8fafc;border-bottom:1px solid #cbd5e1;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <span style="font-size:0.8rem;font-weight:800;color:#0f172a;">Global Filter:</span>
+    <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Division: <select id="gDiv" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;background:#fff;"><option value="">All</option></select></label>
+    <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Area: <select id="gArea" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;background:#fff;"><option value="">All</option></select></label>
+    <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Unit: <select id="gUnit" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;background:#fff;"><option value="">All</option></select></label>
+    <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">DSM: <select id="gDsm" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;background:#fff;"><option value="">All</option></select></label>
+    <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">DSE/TSE: <select id="gDse" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;background:#fff;"><option value="">All</option></select></label>
+    <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Segment: <select id="gSeg" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;background:#fff;"><option value="">All</option></select></label>
+    <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Tonnage: <select id="gTon" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;background:#fff;"><option value="">All</option></select></label>
+    <button class="btn-sm" onclick="clearAllDetailFilters()">Reset All</button>
+  </div>
 
   <main>
     <!-- MASTER KPI BAR -->
@@ -547,6 +551,8 @@
 
     function applyGlobalFilter() {
       const div = document.getElementById('gDiv').value;
+      const area = document.getElementById('gArea').value;
+      const unit = document.getElementById('gUnit').value;
       const dsm = document.getElementById('gDsm').value;
       const dse = document.getElementById('gDse').value;
       const seg = document.getElementById('gSeg').value;
@@ -562,7 +568,7 @@
       document.getElementById('fFyDse').value = dse;
       document.getElementById('fRSeg').value = seg;
       document.getElementById('fRTon').value = ton;
-      const activeParts = [div&&('Div: '+div), dsm&&('DSM: '+dsm), dse&&('DSE: '+dse), seg&&('Seg: '+seg), ton&&('Ton: '+ton)].filter(Boolean);
+      const activeParts = [div&&('Div: '+div), area&&('Area: '+area), unit&&('Unit: '+unit), dsm&&('DSM: '+dsm), dse&&('DSE: '+dse), seg&&('Seg: '+seg), ton&&('Ton: '+ton)].filter(Boolean);
       if (activeParts.length) {
         document.getElementById('drillText').innerText = 'Global Filter -> ' + activeParts.join(' | ');
         document.getElementById('drillBanner').classList.add('show');
@@ -574,7 +580,7 @@
     }
 
     function clearAllDetailFilters(rerender = true) {
-      ['gDiv','gDsm','gDse','gSeg','gTon','fRDiv','fPDiv','fFyDiv','fRModel','fRVert','fRSeg','fRTon','fRDsm','fRDse','fRSearch','fPDsm','fPDse','fPSearch','fFyDsm','fFyDse','fFySearch'].forEach(id => {
+      ['gDiv','gArea','gUnit','gDsm','gDse','gSeg','gTon','fRDiv','fPDiv','fFyDiv','fRModel','fRVert','fRSeg','fRTon','fRDsm','fRDse','fRSearch','fPDsm','fPDse','fPSearch','fFyDsm','fFyDse','fFySearch'].forEach(id => {
         if (document.getElementById(id)) document.getElementById(id).value = '';
       });
       document.getElementById('drillBanner').classList.remove('show');
@@ -681,12 +687,15 @@
     }
 
     function renderRetailDetail() {
+      const farea=document.getElementById('gArea').value, funit=document.getElementById('gUnit').value;
       const fdiv=document.getElementById('fRDiv').value, fm=document.getElementById('fRModel').value, fv=document.getElementById('fRVert').value, fs=document.getElementById('fRSeg').value, ft=document.getElementById('fRTon').value, fdsm=document.getElementById('fRDsm').value, fdse=document.getElementById('fRDse').value, q=document.getElementById('fRSearch').value.trim().toLowerCase();
       const tbody = document.querySelector('#tbl-rDetail tbody'); tbody.innerHTML = '';
       let sum = 0, cnt = 0;
       const sorted = [...state.retail].map((r,idx)=>({r,idx})).sort((a,b)=>(a.r.div||'').localeCompare(b.r.div||'')||(a.r.area||'').localeCompare(b.r.area||''));
       sorted.forEach(({r, idx}) => {
         if (fdiv && (r.div||'OTHER')!==fdiv) return;
+        if (farea && (r.area||'')!==farea) return;
+        if (funit && (r.unit||'')!==funit) return;
         if (fm && r.mpg!==fm) return; if (fv && r.vertical!==fv) return; if (fs && r.primSeg!==fs) return; if (ft && r.tonnage!==ft) return; if (fdsm && r.dsmName!==fdsm) return; if (fdse && r.dseName!==fdse) return;
         if (q && !`${r.chassis} ${r.invNo} ${r.dealerName} ${r.dseName} ${r.dsmName} ${r.mpg}`.toLowerCase().includes(q)) return;
         cnt++; sum += Number(r.qty)||0;
@@ -700,12 +709,15 @@
     }
 
     function renderPipeDetail() {
+      const farea=document.getElementById('gArea').value, funit=document.getElementById('gUnit').value;
       const fdiv=document.getElementById('fPDiv').value, fdsm=document.getElementById('fPDsm').value, fdse=document.getElementById('fPDse').value, q=document.getElementById('fPSearch').value.trim().toLowerCase();
       const tbody = document.querySelector('#tbl-pDetail tbody'); tbody.innerHTML = '';
       let sI=0, sE=0, sB=0, sC=0, sFA=0, sFC=0, sA=0, cnt=0;
       const sorted = [...state.dse].map((r,idx)=>({r,idx})).sort((a,b)=>(a.r.div||'').localeCompare(b.r.div||'')||(a.r.area||'').localeCompare(b.r.area||''));
       sorted.forEach(({r, idx}) => {
         if (fdiv && (r.div||'OTHER')!==fdiv) return;
+        if (farea && (r.area||'')!==farea) return;
+        if (funit && (r.unit||'')!==funit) return;
         if (fdsm && r.dsm!==fdsm) return; if (fdse && r.dse!==fdse) return;
         if (q && !`${r.dsm} ${r.dse} ${r.code}`.toLowerCase().includes(q)) return;
         cnt++; const act=r.enq+r.bp+r.conf+r.fa+r.fc;
@@ -719,12 +731,14 @@
     }
 
     function renderFyDetail() {
+      const farea=document.getElementById('gArea').value, funit=document.getElementById('gUnit').value;
       const fy=document.getElementById('fFySel').value, fdiv=document.getElementById('fFyDiv').value, fdsm=document.getElementById('fFyDsm').value, fdse=document.getElementById('fFyDse').value, q=document.getElementById('fFySearch').value.trim().toLowerCase();
       const tbody = document.querySelector('#tbl-fyDetail tbody'); tbody.innerHTML = '';
       let sF=0, sE=0, sB=0, sC=0, sR=0, cnt=0;
       const sorted = [...state.fyConv].map((r,idx)=>({r,idx})).sort((a,b)=>(a.r.div||'').localeCompare(b.r.div||'')||(a.r.area||'').localeCompare(b.r.area||''));
       sorted.forEach(({r, idx}) => {
-        if (fy && r.fy!==fy) return; if (fdiv && (r.div||'OTHER')!==fdiv) return; if (fdsm && r.dsm!==fdsm) return; if (fdse && r.dse!==fdse) return;
+        if (fy && r.fy!==fy) return; if (fdiv && (r.div||'OTHER')!==fdiv) return;
+        if (farea && (r.area||'')!==farea) return; if (funit && (r.unit||'')!==funit) return; if (fdsm && r.dsm!==fdsm) return; if (fdse && r.dse!==fdse) return;
         if (q && !`${r.dsm} ${r.dse}`.toLowerCase().includes(q)) return;
         cnt++; sF+=r.fup; sE+=r.enq; sB+=r.bp; sC+=r.conf; sR+=r.ret;
         const pct = r.enq ? (r.ret/r.enq*100).toFixed(1)+'%' : '—';
@@ -812,7 +826,9 @@
     function renderAll() {
       const fill = (id, vals) => { const s=document.getElementById(id); if(!s) return; const c=s.value; s.innerHTML='<option value="">All</option>'+[...new Set(vals)].sort().map(v=>`<option value="${v}">${v}</option>`).join(''); s.value=c; };
       const allDivs = [...state.retail.map(r=>r.div||'OTHER'), ...state.dse.map(r=>r.div||'OTHER'), ...state.fyConv.map(r=>r.div||'OTHER')];
-      fill('gDiv', allDivs); fill('fRDiv', state.retail.map(r=>r.div||'OTHER')); fill('fPDiv', state.dse.map(r=>r.div||'OTHER')); fill('fFyDiv', state.fyConv.map(r=>r.div||'OTHER'));
+      fill('gDiv', allDivs);
+      fill('gArea', [...state.retail.map(r=>r.area||''), ...state.dse.map(r=>r.area||''), ...state.fyConv.map(r=>r.area||'')].filter(Boolean));
+      fill('gUnit', [...state.retail.map(r=>r.unit||''), ...state.dse.map(r=>r.unit||''), ...state.fyConv.map(r=>r.unit||'')].filter(Boolean)); fill('fRDiv', state.retail.map(r=>r.div||'OTHER')); fill('fPDiv', state.dse.map(r=>r.div||'OTHER')); fill('fFyDiv', state.fyConv.map(r=>r.div||'OTHER'));
       fill('fRModel', state.retail.map(r=>r.mpg)); fill('fRVert', state.retail.map(r=>r.vertical)); fill('fRSeg', state.retail.map(r=>r.primSeg)); fill('fRTon', state.retail.map(r=>r.tonnage)); fill('fRDsm', state.retail.map(r=>r.dsmName)); fill('fRDse', state.retail.map(r=>r.dseName));
       fill('fPDsm', state.dse.map(r=>r.dsm)); fill('fPDse', state.dse.map(r=>r.dse));
       fill('fFyDsm', state.fyConv.map(r=>r.dsm)); fill('fFyDse', state.fyConv.map(r=>r.dse));
