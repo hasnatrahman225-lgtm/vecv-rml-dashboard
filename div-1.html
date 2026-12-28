@@ -391,6 +391,7 @@
         { stage:'Inquiry Created', hd:149, lmd:779, sub5t:4, color:'#1e3a8a' },
         { stage:'Business Proposal', hd:96, lmd:425, sub5t:4, color:'#2563eb' },
         { stage:'Confirmation', hd:61, lmd:239, sub5t:0, color:'#0d9488' },
+        { stage:'Finance Awaited', hd:10, lmd:62, sub5t:0, color:'#f59e0b' },
         { stage:'Finance Cleared', hd:22, lmd:137, sub5t:0, color:'#059669' },
         { stage:'Retail Achieved', hd:21, lmd:150, sub5t:0, color:'#16a34a' }
       ],
@@ -746,11 +747,11 @@
       renderRetailDetail(); renderPipeDetail(); renderFyDetail();
 
       drawChart('chartAgeing', ['0–30d','31–60d','61–90d','>91d'], [
-        {label:'Enq',data:[334,184,91,7],backgroundColor:'#3b82f6'},{label:'BP',data:[225,84,40,12],backgroundColor:'#8b5cf6'},{label:'Conf',data:[65,15,3,1],backgroundColor:'#10b981'},{label:'FinClr',data:[3,10,0,22],backgroundColor:'#06b6d4'}
+        {label:'Enq',data:[334,184,91,7],backgroundColor:'#3b82f6'},{label:'BP',data:[225,84,40,12],backgroundColor:'#8b5cf6'},{label:'Conf',data:[65,15,3,1],backgroundColor:'#10b981'},{label:'FinAw',data:[5,1,0,1],backgroundColor:'#f59e0b'},{label:'FinClr',data:[3,10,0,22],backgroundColor:'#06b6d4'}
       ], true, ()=>drillDetail('dp-pipe','','','Pipeline Details'));
 
       drawChart('chartMPG', enrichedMpg.map(m=>m.mpg), [
-        {label:'Enq',data:enrichedMpg.map(m=>m.enq),backgroundColor:'#2563eb'},{label:'BP',data:enrichedMpg.map(m=>m.bp),backgroundColor:'#7c3aed'},{label:'Conf',data:enrichedMpg.map(m=>m.conf),backgroundColor:'#16a34a'},{label:'FinClr',data:enrichedMpg.map(m=>m.fc),backgroundColor:'#0d9488'}
+        {label:'Enq',data:enrichedMpg.map(m=>m.enq),backgroundColor:'#2563eb'},{label:'BP',data:enrichedMpg.map(m=>m.bp),backgroundColor:'#7c3aed'},{label:'Conf',data:enrichedMpg.map(m=>m.conf),backgroundColor:'#16a34a'},{label:'FinAw',data:enrichedMpg.map(m=>m.fa),backgroundColor:'#f59e0b'},{label:'FinClr',data:enrichedMpg.map(m=>m.fc),backgroundColor:'#0d9488'}
       ], true, val=>drillDetail('dp-retail','fRModel',val,'Model'));
 
       drawChart('chartFYTrend', state.fySummary.map(f=>f.fy), [
