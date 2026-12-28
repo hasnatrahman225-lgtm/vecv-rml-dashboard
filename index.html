@@ -117,6 +117,7 @@
     <a class="jump-pill" href="#sec-followup">7. Follow-Up &amp; Logistics</a>
     <a class="jump-pill" href="#detailSection">8. Detail Data</a>
     <span style="margin-left:auto;font-size:0.78rem;font-weight:700;color:#0f172a;">Global Filter:</span>
+    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Division: <select id="gDiv" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All Divisions</option></select></label>
     <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">DSM: <select id="gDsm" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All DSMs</option></select></label>
     <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">DSE/TSE: <select id="gDse" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All DSE / TSEs</option></select></label>
     <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Segment: <select id="gSeg" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All Segments</option></select></label>
@@ -133,6 +134,29 @@
       <div class="kpi-card"><div class="kpi-label">PTEREX Actual Lost</div><div class="kpi-value" id="kpiLossTop">133</div><div class="kpi-sub">HD: 12 | LMD: 121 | SUB5T: 0</div></div>
       <div class="kpi-card"><div class="kpi-label">Follow-Ups (DEC MTD)</div><div class="kpi-value">6,129</div><div class="kpi-sub">JCP: 93% New / 108% Existing TP</div></div>
       <div class="kpi-card"><div class="kpi-label">Closing Stock (27 Dec)</div><div class="kpi-value">919</div><div class="kpi-sub">Physical: 180 | Transit: 739</div></div>
+    </div>
+
+    <!-- NATIONAL DIVISIONAL MATRIX -->
+    <div class="card" id="sec-divmatrix">
+      <div class="card-header">
+        <div>
+          <div class="card-title">National Divisional Matrix (DIV-1, DIV-2, DIV-3, DIV-4 &amp; HOD)</div>
+          <div class="card-sub">Click any Division row to filter all Detail Tables below. Auto-calculated from Retail, Pipeline &amp; FY Data.</div>
+        </div>
+        <button class="btn-sm" onclick="exportDivMatrixCSV()">CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table id="tbl-divMatrix">
+          <thead>
+            <tr>
+              <th>Division</th><th>Divisional Head</th><th>Areas Covered</th>
+              <th class="num">DEC Retail</th><th class="num">Active Pipe</th><th class="num">Pipe Enq</th><th class="num">Pipe BP</th><th class="num">Pipe Conf</th><th class="num">Pipe FA</th><th class="num">Pipe FC</th>
+              <th class="num">FY26-27 Enq</th><th class="num">FY26-27 Ret</th><th class="num">FY26-27 %</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- SECTION 1: PIPELINE & FUNNEL -->
@@ -332,6 +356,7 @@
       <!-- PANE A: RETAIL DETAIL -->
       <div class="detail-pane active" id="dp-retail">
         <div class="filter-bar">
+          <label>Division: <select id="fRDiv" onchange="renderRetailDetail()"><option value="">All</option></select></label>
           <label>Model: <select id="fRModel" onchange="renderRetailDetail()"><option value="">All</option></select></label>
           <label>Vertical: <select id="fRVert" onchange="renderRetailDetail()"><option value="">All</option></select></label>
           <label>Segment: <select id="fRSeg" onchange="renderRetailDetail()"><option value="">All</option></select></label>
@@ -348,6 +373,7 @@
       <!-- PANE B: PIPELINE DSE DETAIL -->
       <div class="detail-pane" id="dp-pipe">
         <div class="filter-bar">
+          <label>Division: <select id="fPDiv" onchange="renderPipeDetail()"><option value="">All</option></select></label>
           <label>DSM (Area): <select id="fPDsm" onchange="renderPipeDetail()"><option value="">All</option></select></label>
           <label>DSE / TSE: <select id="fPDse" onchange="renderPipeDetail()"><option value="">All</option></select></label>
           <label>Search: <input type="text" id="fPSearch" placeholder="DSM / DSE / Code..." oninput="renderPipeDetail()" /></label>
@@ -361,6 +387,7 @@
       <div class="detail-pane" id="dp-fy">
         <div class="filter-bar">
           <label>FY: <select id="fFySel" onchange="renderFyDetail()"><option value="FY 2026-27 YTD">FY 2026-27 YTD</option><option value="FY 2025-26">FY 2025-26</option><option value="">Both FYs</option></select></label>
+          <label>Division: <select id="fFyDiv" onchange="renderFyDetail()"><option value="">All</option></select></label>
           <label>DSM (Area): <select id="fFyDsm" onchange="renderFyDetail()"><option value="">All</option></select></label>
           <label>DSE / TSE: <select id="fFyDse" onchange="renderFyDetail()"><option value="">All</option></select></label>
           <label>Search: <input type="text" id="fFySearch" placeholder="DSM / DSE..." oninput="renderFyDetail()" /></label>
@@ -519,10 +546,14 @@
     }
 
     function applyGlobalFilter() {
+      const div = document.getElementById('gDiv').value;
       const dsm = document.getElementById('gDsm').value;
       const dse = document.getElementById('gDse').value;
       const seg = document.getElementById('gSeg').value;
       const ton = document.getElementById('gTon').value;
+      document.getElementById('fRDiv').value = div;
+      document.getElementById('fPDiv').value = div;
+      document.getElementById('fFyDiv').value = div;
       document.getElementById('fRDsm').value = dsm;
       document.getElementById('fPDsm').value = dsm;
       document.getElementById('fFyDsm').value = dsm;
@@ -531,7 +562,7 @@
       document.getElementById('fFyDse').value = dse;
       document.getElementById('fRSeg').value = seg;
       document.getElementById('fRTon').value = ton;
-      const activeParts = [dsm&&('DSM: '+dsm), dse&&('DSE: '+dse), seg&&('Seg: '+seg), ton&&('Ton: '+ton)].filter(Boolean);
+      const activeParts = [div&&('Div: '+div), dsm&&('DSM: '+dsm), dse&&('DSE: '+dse), seg&&('Seg: '+seg), ton&&('Ton: '+ton)].filter(Boolean);
       if (activeParts.length) {
         document.getElementById('drillText').innerText = 'Global Filter -> ' + activeParts.join(' | ');
         document.getElementById('drillBanner').classList.add('show');
@@ -543,7 +574,7 @@
     }
 
     function clearAllDetailFilters(rerender = true) {
-      ['gDsm','gDse','gSeg','gTon','fRModel','fRVert','fRSeg','fRTon','fRDsm','fRDse','fRSearch','fPDsm','fPDse','fPSearch','fFyDsm','fFyDse','fFySearch'].forEach(id => {
+      ['gDiv','gDsm','gDse','gSeg','gTon','fRDiv','fPDiv','fFyDiv','fRModel','fRVert','fRSeg','fRTon','fRDsm','fRDse','fRSearch','fPDsm','fPDse','fPSearch','fFyDsm','fFyDse','fFySearch'].forEach(id => {
         if (document.getElementById(id)) document.getElementById(id).value = '';
       });
       document.getElementById('drillBanner').classList.remove('show');
@@ -650,10 +681,12 @@
     }
 
     function renderRetailDetail() {
-      const fm=document.getElementById('fRModel').value, fv=document.getElementById('fRVert').value, fs=document.getElementById('fRSeg').value, ft=document.getElementById('fRTon').value, fdsm=document.getElementById('fRDsm').value, fdse=document.getElementById('fRDse').value, q=document.getElementById('fRSearch').value.trim().toLowerCase();
+      const fdiv=document.getElementById('fRDiv').value, fm=document.getElementById('fRModel').value, fv=document.getElementById('fRVert').value, fs=document.getElementById('fRSeg').value, ft=document.getElementById('fRTon').value, fdsm=document.getElementById('fRDsm').value, fdse=document.getElementById('fRDse').value, q=document.getElementById('fRSearch').value.trim().toLowerCase();
       const tbody = document.querySelector('#tbl-rDetail tbody'); tbody.innerHTML = '';
       let sum = 0, cnt = 0;
-      state.retail.forEach((r, idx) => {
+      const sorted = [...state.retail].map((r,idx)=>({r,idx})).sort((a,b)=>(a.r.div||'').localeCompare(b.r.div||'')||(a.r.area||'').localeCompare(b.r.area||''));
+      sorted.forEach(({r, idx}) => {
+        if (fdiv && (r.div||'OTHER')!==fdiv) return;
         if (fm && r.mpg!==fm) return; if (fv && r.vertical!==fv) return; if (fs && r.primSeg!==fs) return; if (ft && r.tonnage!==ft) return; if (fdsm && r.dsmName!==fdsm) return; if (fdse && r.dseName!==fdse) return;
         if (q && !`${r.chassis} ${r.invNo} ${r.dealerName} ${r.dseName} ${r.dsmName} ${r.mpg}`.toLowerCase().includes(q)) return;
         cnt++; sum += Number(r.qty)||0;
@@ -667,10 +700,12 @@
     }
 
     function renderPipeDetail() {
-      const fdsm=document.getElementById('fPDsm').value, fdse=document.getElementById('fPDse').value, q=document.getElementById('fPSearch').value.trim().toLowerCase();
+      const fdiv=document.getElementById('fPDiv').value, fdsm=document.getElementById('fPDsm').value, fdse=document.getElementById('fPDse').value, q=document.getElementById('fPSearch').value.trim().toLowerCase();
       const tbody = document.querySelector('#tbl-pDetail tbody'); tbody.innerHTML = '';
       let sI=0, sE=0, sB=0, sC=0, sFA=0, sFC=0, sA=0, cnt=0;
-      state.dse.forEach((r, idx) => {
+      const sorted = [...state.dse].map((r,idx)=>({r,idx})).sort((a,b)=>(a.r.div||'').localeCompare(b.r.div||'')||(a.r.area||'').localeCompare(b.r.area||''));
+      sorted.forEach(({r, idx}) => {
+        if (fdiv && (r.div||'OTHER')!==fdiv) return;
         if (fdsm && r.dsm!==fdsm) return; if (fdse && r.dse!==fdse) return;
         if (q && !`${r.dsm} ${r.dse} ${r.code}`.toLowerCase().includes(q)) return;
         cnt++; const act=r.enq+r.bp+r.conf+r.fa+r.fc;
@@ -684,11 +719,12 @@
     }
 
     function renderFyDetail() {
-      const fy=document.getElementById('fFySel').value, fdsm=document.getElementById('fFyDsm').value, fdse=document.getElementById('fFyDse').value, q=document.getElementById('fFySearch').value.trim().toLowerCase();
+      const fy=document.getElementById('fFySel').value, fdiv=document.getElementById('fFyDiv').value, fdsm=document.getElementById('fFyDsm').value, fdse=document.getElementById('fFyDse').value, q=document.getElementById('fFySearch').value.trim().toLowerCase();
       const tbody = document.querySelector('#tbl-fyDetail tbody'); tbody.innerHTML = '';
       let sF=0, sE=0, sB=0, sC=0, sR=0, cnt=0;
-      state.fyConv.forEach((r, idx) => {
-        if (fy && r.fy!==fy) return; if (fdsm && r.dsm!==fdsm) return; if (fdse && r.dse!==fdse) return;
+      const sorted = [...state.fyConv].map((r,idx)=>({r,idx})).sort((a,b)=>(a.r.div||'').localeCompare(b.r.div||'')||(a.r.area||'').localeCompare(b.r.area||''));
+      sorted.forEach(({r, idx}) => {
+        if (fy && r.fy!==fy) return; if (fdiv && (r.div||'OTHER')!==fdiv) return; if (fdsm && r.dsm!==fdsm) return; if (fdse && r.dse!==fdse) return;
         if (q && !`${r.dsm} ${r.dse}`.toLowerCase().includes(q)) return;
         cnt++; sF+=r.fup; sE+=r.enq; sB+=r.bp; sC+=r.conf; sR+=r.ret;
         const pct = r.enq ? (r.ret/r.enq*100).toFixed(1)+'%' : '—';
@@ -733,8 +769,50 @@
       return Object.entries(m).sort((a,b)=>b[1]-a[1]);
     }
 
+    function renderDivMatrix() {
+      const tbody = document.querySelector('#tbl-divMatrix tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      const meta = {
+        'DIV-1': { head: 'Md. Faisal Hossain (DGM)', areas: 'A-1..A-7, C-1, M-1, M-4' },
+        'DIV-2': { head: 'Faruk Ahammed Akanda (GM)', areas: 'B-1..B-4, D-1..D-3, M-3, M-5' },
+        'DIV-3': { head: 'Khondakar Salahdin Al Osman (DGM)', areas: 'N-1..N-3, M-2' },
+        'DIV-4': { head: 'Ashrafuzzaman (AGM)', areas: 'COC-1..COC-3' },
+        'HOD': { head: 'Md. Feroz Kabir (Sr. GM)', areas: 'Head Office / Special' }
+      };
+      const divs = [...new Set([...state.retail.map(r=>r.div||'OTHER'), ...state.dse.map(r=>r.div||'OTHER')])].sort();
+      let tRet=0, tAct=0, tE=0, tB=0, tC=0, tFA=0, tFC=0, tFyE=0, tFyR=0;
+      divs.forEach(d => {
+        const ret = state.retail.filter(r=>(r.div||'OTHER')===d).reduce((s,r)=>s+(Number(r.qty)||0),0);
+        const ds = state.dse.filter(r=>(r.div||'OTHER')===d);
+        const pE=ds.reduce((s,r)=>s+r.enq,0), pB=ds.reduce((s,r)=>s+r.bp,0), pC=ds.reduce((s,r)=>s+r.conf,0), pFA=ds.reduce((s,r)=>s+r.fa,0), pFC=ds.reduce((s,r)=>s+r.fc,0);
+        const pAct = pE+pB+pC+pFA+pFC;
+        const fyc = state.fyConv.filter(r=>r.fy==='FY 2026-27 YTD' && (r.div||'OTHER')===d);
+        const fyE = fyc.reduce((s,r)=>s+r.enq,0), fyR = fyc.reduce((s,r)=>s+r.ret,0);
+        const fyPct = fyE ? (fyR/fyE*100).toFixed(1)+'%' : '—';
+        tRet+=ret; tAct+=pAct; tE+=pE; tB+=pB; tC+=pC; tFA+=pFA; tFC+=pFC; tFyE+=fyE; tFyR+=fyR;
+        const info = meta[d] || { head: '—', areas: '—' };
+        const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        tr.title = 'Click to filter Detail Data by ' + d;
+        tr.innerHTML = `<td><strong>${d}</strong></td><td>${info.head}</td><td>${info.areas}</td><td class="num"><strong>${ret}</strong></td><td class="num"><strong>${pAct}</strong></td><td class="num">${pE}</td><td class="num">${pB}</td><td class="num">${pC}</td><td class="num">${pFA}</td><td class="num">${pFC}</td><td class="num">${fyE.toLocaleString()}</td><td class="num"><strong>${fyR.toLocaleString()}</strong></td><td class="num"><strong>${fyPct}</strong></td>`;
+        tr.addEventListener('click', () => { document.getElementById('gDiv').value = d; applyGlobalFilter(); });
+        tbody.appendChild(tr);
+      });
+      const tPct = tFyE ? (tFyR/tFyE*100).toFixed(1)+'%' : '0.0%';
+      tbody.insertAdjacentHTML('beforeend', `<tr class="total-row"><td colspan="3">National Total</td><td class="num">${tRet}</td><td class="num">${tAct}</td><td class="num">${tE}</td><td class="num">${tB}</td><td class="num">${tC}</td><td class="num">${tFA}</td><td class="num">${tFC}</td><td class="num">${tFyE.toLocaleString()}</td><td class="num">${tFyR.toLocaleString()}</td><td class="num">${tPct}</td></tr>`);
+    }
+
+    function exportDivMatrixCSV() {
+      const tbl = document.getElementById('tbl-divMatrix');
+      const csv = [...tbl.querySelectorAll('tr')].map(tr => [...tr.children].map(td => `"${td.innerText.replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); a.download = 'VECV_National_Divisional_Matrix.csv'; a.click();
+    }
+
     function renderAll() {
-      const fill = (id, vals) => { const s=document.getElementById(id); const c=s.value; s.innerHTML='<option value="">All</option>'+[...new Set(vals)].sort().map(v=>`<option value="${v}">${v}</option>`).join(''); s.value=c; };
+      const fill = (id, vals) => { const s=document.getElementById(id); if(!s) return; const c=s.value; s.innerHTML='<option value="">All</option>'+[...new Set(vals)].sort().map(v=>`<option value="${v}">${v}</option>`).join(''); s.value=c; };
+      const allDivs = [...state.retail.map(r=>r.div||'OTHER'), ...state.dse.map(r=>r.div||'OTHER'), ...state.fyConv.map(r=>r.div||'OTHER')];
+      fill('gDiv', allDivs); fill('fRDiv', state.retail.map(r=>r.div||'OTHER')); fill('fPDiv', state.dse.map(r=>r.div||'OTHER')); fill('fFyDiv', state.fyConv.map(r=>r.div||'OTHER'));
       fill('fRModel', state.retail.map(r=>r.mpg)); fill('fRVert', state.retail.map(r=>r.vertical)); fill('fRSeg', state.retail.map(r=>r.primSeg)); fill('fRTon', state.retail.map(r=>r.tonnage)); fill('fRDsm', state.retail.map(r=>r.dsmName)); fill('fRDse', state.retail.map(r=>r.dseName));
       fill('fPDsm', state.dse.map(r=>r.dsm)); fill('fPDse', state.dse.map(r=>r.dse));
       fill('fFyDsm', state.fyConv.map(r=>r.dsm)); fill('fFyDse', state.fyConv.map(r=>r.dse));
@@ -743,7 +821,7 @@
       fill('gSeg', state.retail.map(r=>r.primSeg));
       fill('gTon', state.retail.map(r=>r.tonnage));
 
-      renderFunnel(); renderFySummary(); const enrichedMpg = renderPrediction(); renderSourceTable(); const lossRes = renderLossTable();
+      renderDivMatrix(); renderFunnel(); renderFySummary(); const enrichedMpg = renderPrediction(); renderSourceTable(); const lossRes = renderLossTable();
       renderRetailDetail(); renderPipeDetail(); renderFyDetail();
 
       drawChart('chartAgeing', ['0–30d','31–60d','61–90d','>91d'], [
