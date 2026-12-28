@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VECV Udaan Analytics — Combined Master Dashboard (Pipeline, Conversion, Prediction, Lost, Retail &amp; Follow-Up)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <style>
+    :root { --bg:#f4f6fb; --surface:#fff; --surface-alt:#f8fafc; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --primary:#2563eb; --success:#16a34a; --warning:#d97706; --danger:#dc2626; --shadow:0 1px 3px rgba(15,23,42,0.06); --radius:12px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); color:#fff; padding:18px 28px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .header-title h1 { font-size:1.28rem; font-weight:700; }
+    .header-title p { font-size:0.82rem; color:#cbd5e1; margin-top:2px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.14); color:#fff; padding:6px 12px; border-radius:8px; font-size:0.8rem; font-weight:600; cursor:pointer; }
+    .btn-white { background:#fff; color:#0f172a; border-color:#fff; }
+    .btn-sm { padding:4px 9px; font-size:0.75rem; border-radius:6px; border:1px solid var(--border); background:var(--surface-alt); color:var(--text); cursor:pointer; font-weight:600; }
+    .btn-danger { color:var(--danger); border-color:#fecaca; background:#fef2f2; }
+    .btn-primary { color:#fff; background:var(--primary); border-color:var(--primary); }
+
+    .jump-bar { background:var(--surface); border-bottom:1px solid var(--border); padding:8px 24px; display:flex; gap:8px; overflow-x:auto; position:sticky; top:0; z-index:30; align-items:center; }
+    .jump-pill { background:var(--surface-alt); border:1px solid var(--border); border-radius:999px; padding:6px 13px; font-size:0.8rem; font-weight:600; color:var(--text); text-decoration:none; white-space:nowrap; cursor:pointer; }
+    .jump-pill:hover, .jump-pill.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+    main { max-width:1480px; margin:0 auto; padding:20px 26px 60px; }
+    .sec-head { margin:28px 0 14px; padding-bottom:8px; border-bottom:2px solid #cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .sec-head h2 { font-size:1.15rem; font-weight:800; color:#0f172a; }
+    .sec-head span { font-size:0.82rem; color:var(--muted); }
+
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:20px; }
+    .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow); }
+    .kpi-label { font-size:0.73rem; color:var(--muted); font-weight:700; text-transform:uppercase; }
+    .kpi-value { font-size:1.68rem; font-weight:800; margin:4px 0; }
+    .kpi-sub { font-size:0.76rem; color:var(--muted); }
+
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(460px,1fr)); gap:18px; margin-bottom:18px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(350px,1fr)); gap:18px; margin-bottom:18px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; box-shadow:var(--shadow); margin-bottom:18px; }
+    .grid-2 .card,.grid-3 .card { margin-bottom:0; }
+    .card-header { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
+    .card-title { font-size:0.98rem; font-weight:700; }
+    .card-sub { font-size:0.76rem; color:var(--muted); margin-top:2px; }
+    .card-actions { display:flex; gap:5px; flex-wrap:wrap; }
+    .chart-box { position:relative; height:280px; width:100%; cursor:pointer; }
+    .chart-box.tall { height:340px; }
+
+    .funnel-wrap { display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 6px; }
+    .funnel-step { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; color:#fff; font-weight:700; font-size:0.84rem; border-radius:8px; box-shadow:0 2px 4px rgba(15,23,42,0.12); min-width:210px; }
+
+    .table-wrap { overflow-x:auto; max-height:390px; border:1px solid var(--border); border-radius:8px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+    thead th { position:sticky; top:0; background:#f1f5f9; padding:8px 9px; text-align:left; font-weight:700; border-bottom:2px solid var(--border); white-space:nowrap; }
+    thead th.num, tbody td.num { text-align:right; font-variant-numeric:tabular-nums; }
+    tbody td { padding:6px 9px; border-bottom:1px solid var(--border); }
+    tbody td[contenteditable="true"]:focus { outline:2px solid var(--primary); background:#eff6ff; }
+    tbody tr:hover { background:#f8fafc; }
+    tbody tr.total-row { background:#eff6ff; font-weight:700; }
+    .row-del { background:none; border:none; color:#ef4444; cursor:pointer; font-size:0.85rem; padding:2px 5px; }
+
+    .filter-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:9px 12px; margin-bottom:10px; font-size:0.79rem; }
+    .filter-bar label { font-weight:600; color:var(--muted); }
+    .filter-bar select, .filter-bar input { padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:0.8rem; background:#fff; }
+    .weights-bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:9px 12px; margin-bottom:10px; font-size:0.8rem; }
+    .weights-bar input { width:54px; padding:4px 6px; border:1px solid var(--border); border-radius:5px; text-align:right; font-weight:700; }
+
+    .detail-tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .detail-tab { padding:8px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface-alt); font-size:0.84rem; font-weight:700; cursor:pointer; }
+    .detail-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .detail-pane { display:none; }
+    .detail-pane.active { display:block; }
+
+    .active-drill { display:none; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:6px 12px; border-radius:8px; font-size:0.8rem; margin-bottom:10px; justify-content:space-between; align-items:center; }
+    .active-drill.show { display:flex; }
+
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:100; align-items:center; justify-content:center; padding:16px; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#fff; border-radius:12px; width:100%; max-width:480px; padding:20px; }
+    .form-group { margin-bottom:10px; }
+    .form-group label { display:block; font-size:0.8rem; font-weight:600; color:var(--muted); margin-bottom:4px; }
+    .form-group input, .form-group select { width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; font-size:0.85rem; }
+    .modal-footer { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+
+    @media print { .jump-bar,.toolbar,.card-actions,.row-del,.no-print,.filter-bar { display:none !important; } body { background:#fff; } header { background:#0f172a !important; -webkit-print-color-adjust:exact; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <h1>DIV-4 Dashboard — Head: Ashrafuzzaman (AGM)</h1>
+      <p>Areas: COC-1 to COC-3 | Mymensingh, Kishoreganj & Tangail</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="restoreDeletedCharts()">Restore Deleted Charts</button>
+      <button class="btn" onclick="resetAllData()">Reset to Portal Data</button>
+      <button class="btn btn-white" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+  <div style="background:#0f172a;padding:8px 28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid rgba(255,255,255,0.12);">
+    <span style="color:#94a3b8;font-size:0.78rem;font-weight:700;">Shareable Division Views:</span>
+    <a href="index.html" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">All Combined</a>
+    <a href="div-1.html" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-1 (Faisal Hossain)</a>
+    <a href="div-2.html" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-2 (Faruk Akanda)</a>
+    <a href="div-3.html" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-3 (Salahdin Osman)</a>
+    <a href="div-4.html" style="color:#fff;background:#2563eb;padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-4 (Ashrafuzzaman)</a>
+  </div>
+
+
+  <nav class="jump-bar">
+    <a class="jump-pill active" href="#sec-pipeline">1. Pipeline &amp; Funnel</a>
+    <a class="jump-pill" href="#sec-fy">2. FY Conversion (DSM/TSE)</a>
+    <a class="jump-pill" href="#sec-prediction">3. Sales Prediction</a>
+    <a class="jump-pill" href="#sec-source">4. Source &amp; Social %</a>
+    <a class="jump-pill" href="#sec-lost">5. PTEREX Lost</a>
+    <a class="jump-pill" href="#sec-retail">6. Retail (4 Tables)</a>
+    <a class="jump-pill" href="#sec-followup">7. Follow-Up &amp; Logistics</a>
+    <a class="jump-pill" href="#detailSection">8. Detail Data</a>
+    <span style="margin-left:auto;font-size:0.78rem;font-weight:700;color:#0f172a;">Global Filter:</span>
+    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">DSM: <select id="gDsm" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All DSMs</option></select></label>
+    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">DSE/TSE: <select id="gDse" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All DSE / TSEs</option></select></label>
+    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Segment: <select id="gSeg" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All Segments</option></select></label>
+    <label style="font-size:0.76rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:4px;">Tonnage: <select id="gTon" onchange="applyGlobalFilter()" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;"><option value="">All Tonnages</option></select></label>
+    <button class="btn-sm" onclick="clearAllDetailFilters()">Reset</button>
+  </nav>
+
+  <main>
+    <!-- MASTER KPI BAR -->
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Active Live Pipeline</div><div class="kpi-value">1,103</div><div class="kpi-sub">Initial: 1,192 | 81 DSE / 25 DSM</div></div>
+      <div class="kpi-card"><div class="kpi-label">DEC MTD Inquiry / Retail</div><div class="kpi-value">932 / 171</div><div class="kpi-sub">MTD Ratio: 18.3% | FY26-27: 24.0%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Projected Month-End</div><div class="kpi-value" id="kpiProjTop">482</div><div class="kpi-sub" id="kpiProjSub">171 Actual + 311 Predicted</div></div>
+      <div class="kpi-card"><div class="kpi-label">PTEREX Actual Lost</div><div class="kpi-value" id="kpiLossTop">133</div><div class="kpi-sub">HD: 12 | LMD: 121 | SUB5T: 0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Follow-Ups (DEC MTD)</div><div class="kpi-value">6,129</div><div class="kpi-sub">JCP: 93% New / 108% Existing TP</div></div>
+      <div class="kpi-card"><div class="kpi-label">Closing Stock (27 Dec)</div><div class="kpi-value">919</div><div class="kpi-sub">Physical: 180 | Transit: 739</div></div>
+    </div>
+
+    <!-- SECTION 1: PIPELINE & FUNNEL -->
+    <div class="sec-head" id="sec-pipeline">
+      <h2>1. Live Pipeline &amp; Tapering Sales Funnel (DEC 2026)</h2>
+      <span>1,103 Active Pipeline across 17 Models &amp; 4 Ageing Buckets</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Sales Funnel (Visual Tapering Funnel)</div><div class="card-sub">Narrows top-to-bottom with exact Quantities</div></div></div>
+        <div class="funnel-wrap" id="visualFunnel"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Funnel Stage Table (Editable Quantities)</div><div class="card-sub">Edit Qty to update Visual Funnel live</div></div>
+          <button class="btn-sm btn-primary" onclick="addRow('funnel')">+ Add Stage</button>
+        </div>
+        <div class="table-wrap"><table id="tbl-funnel"><thead><tr><th>Stage</th><th class="num">HD</th><th class="num">LMD</th><th class="num">SUB5T</th><th class="num">Total Qty</th><th class="num">% of Inq</th><th class="no-print"></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card" data-chart-card="chartAgeing">
+        <div class="card-header"><div><div class="card-title" id="title-chartAgeing">Active Pipeline by Ageing (1,103)</div><div class="card-sub" id="sub-chartAgeing">0–30d: 632 | 31–60d: 294 | 61–90d: 134 | &gt;91d: 43</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartAgeing')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartAgeing')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartAgeing"></canvas></div>
+      </div>
+      <div class="card" data-chart-card="chartMPG">
+        <div class="card-header"><div><div class="card-title" id="title-chartMPG">Live Pipeline by MPG Model (17 Models)</div><div class="card-sub" id="sub-chartMPG">Click bar to filter Retail/Pipeline Details</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartMPG')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartMPG')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartMPG"></canvas></div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: FY CONVERSION RATIO (DSM & DSE/TSE) -->
+    <div class="sec-head" id="sec-fy">
+      <h2>2. Financial Year Historical Data &amp; DSM / DSE (TSE) Conversion Ratio</h2>
+      <span>SEP 2019 – DEC 2026 (8 Financial Years / 88 Months)</span>
+    </div>
+    <div class="grid-2">
+      <div class="card" data-chart-card="chartFYTrend">
+        <div class="card-header"><div><div class="card-title" id="title-chartFYTrend">8-FY Inquiry vs Retail Trend</div><div class="card-sub" id="sub-chartFYTrend">FY 2019-20 through FY 2026-27 YTD</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartFYTrend')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartFYTrend')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartFYTrend"></canvas></div>
+      </div>
+      <div class="card" data-chart-card="chartFYDsmConv">
+        <div class="card-header"><div><div class="card-title" id="title-chartFYDsmConv">Top 12 DSMs: Inquiry vs Retail (Click bar to filter FY Details)</div><div class="card-sub" id="sub-chartFYDsmConv">Synced with Financial Year filter</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartFYDsmConv')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartFYDsmConv')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartFYDsmConv"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">8-Financial-Year Summary Table (Editable)</div><div class="card-sub">SEP 2019 – DEC 2026</div></div><button class="btn-sm" onclick="exportTableCSV('fySummary')">CSV</button></div>
+      <div class="table-wrap"><table id="tbl-fySummary"><thead><tr><th>Financial Year</th><th>Period</th><th class="num">Follow-Ups</th><th class="num">Enquiry</th><th class="num">BP</th><th class="num">Conf</th><th class="num">Retail</th><th class="num">Conv % (Ret/Enq)</th><th class="num">Comp Loss</th><th class="num">End Stock</th><th class="no-print"></th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <!-- SECTION 3: MODEL PREDICTION -->
+    <div class="sec-head" id="sec-prediction">
+      <h2>3. Model-Wise Sales Prediction (DEC 2026)</h2>
+      <span>Historical Conversion Weights applied to 1,103 Active Pipeline</span>
+    </div>
+    <div class="grid-2">
+      <div class="card" data-chart-card="chartPrediction">
+        <div class="card-header"><div><div class="card-title" id="title-chartPrediction">Model-Wise Sales Prediction (Actual vs Expected)</div><div class="card-sub" id="sub-chartPrediction">Click bar to filter Retail Details</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartPrediction')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartPrediction')">Delete</button></div></div>
+        <div class="chart-box tall"><canvas id="chartPrediction"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Model Prediction Table (Editable Weights)</div></div><div class="card-actions"><button class="btn-sm btn-primary" onclick="addRow('mpg')">+ Add</button><button class="btn-sm" onclick="exportTableCSV('mpg')">CSV</button></div></div>
+        <div class="weights-bar"><strong>Weights (%):</strong> <label>Enq <input type="number" id="wEnq" value="18" onchange="renderAll()"></label><label>BP <input type="number" id="wBp" value="32" onchange="renderAll()"></label><label>Conf <input type="number" id="wConf" value="57" onchange="renderAll()"></label><label>FinAw <input type="number" id="wFa" value="75" onchange="renderAll()"></label><label>FinClr <input type="number" id="wFc" value="95" onchange="renderAll()"></label></div>
+        <div class="table-wrap"><table id="tbl-mpg"><thead><tr><th>Model</th><th class="num">Active Pipe</th><th class="num">MTD Retail</th><th class="num">Pred Add</th><th class="num">Projected</th><th class="no-print"></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: INQUIRY SOURCE & SOCIAL % -->
+    <div class="sec-head" id="sec-source">
+      <h2>4. Inquiry Source &amp; Social Inquiry Percentage</h2>
+      <span>Digital / Social Marketing = 0.11% MTD (100% Retail) | Field Visit = 84.98% | Broker = 12.02%</span>
+    </div>
+    <div class="grid-2">
+      <div class="card" data-chart-card="chartSourceShare">
+        <div class="card-header"><div><div class="card-title" id="title-chartSourceShare">Inquiry Source Share % (932 MTD)</div><div class="card-sub" id="sub-chartSourceShare">Social/Digital: 0.11%</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartSourceShare')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartSourceShare')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartSourceShare"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Inquiry Source &amp; Stage % Breakdown (Editable)</div></div><button class="btn-sm" onclick="exportTableCSV('source')">CSV</button></div>
+        <div class="table-wrap"><table id="tbl-source"><thead><tr><th>Enquiry Source</th><th class="num">Inq</th><th class="num">Source %</th><th class="num">BP (BP%)</th><th class="num">Conf (Conf%)</th><th class="num">Retail (Ret%)</th><th class="num">Pipe</th><th class="no-print"></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: PTEREX ACTUAL LOST -->
+    <div class="sec-head" id="sec-lost">
+      <h2>5. Lost Deals — PTEREX Actual Lost (Participated Only: 133)</h2>
+      <span>HD: 12 | LMD: 121 | SUB5T: 0 (Non-Competition excluded; Reason-wise Combined Total)</span>
+    </div>
+    <div class="filter-bar" style="background:#fef2f2;border-color:#fecaca;">
+      <strong>Filter Actual Lost (HD / LMD / SUB5T):</strong>
+      <select id="fLossVert" onchange="renderAll()">
+        <option value="">All Combined (HD + LMD + SUB5T = 133)</option>
+        <option value="HD">HD Only (12)</option>
+        <option value="LMD">LMD Only (121)</option>
+        <option value="SUB5T">SUB5T Only (0)</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="card" data-chart-card="chartLossBrand">
+        <div class="card-header"><div><div class="card-title" id="title-chartLossBrand">Actual Lost by Competitor Brand</div><div class="card-sub" id="sub-chartLossBrand">TATA / Ashok Leyland / SML</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartLossBrand')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartLossBrand')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartLossBrand"></canvas></div>
+      </div>
+      <div class="card" data-chart-card="chartLossReasons">
+        <div class="card-header"><div><div class="card-title" id="title-chartLossReasons">Reason-Wise Total Lost (Combined)</div><div class="card-sub" id="sub-chartLossReasons">Discount - Pricing: 106 (79.7%)</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartLossReasons')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartLossReasons')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartLossReasons"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Actual Lost Matrix (Editable)</div></div><div class="card-actions"><button class="btn-sm btn-primary" onclick="addRow('loss')">+ Add Row</button><button class="btn-sm" onclick="exportTableCSV('loss')">CSV</button></div></div>
+      <div class="table-wrap"><table id="tbl-loss"><thead><tr><th>Vertical</th><th>Reason</th><th class="num">Ashok Leyland</th><th class="num">SML</th><th class="num">TATA</th><th class="num">Total</th><th class="no-print"></th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <!-- SECTION 6: CENTRAL RETAIL (4 TABLES & CHARTS) -->
+    <div class="sec-head" id="sec-retail">
+      <h2>6. Retail Report — Model, LMD/HD, Segment, Tonnage &amp; DSM/TSE (171 Net Retail)</h2>
+      <span>Click any bar/slice to filter the Retail Detail Data at bottom</span>
+    </div>
+    <div class="grid-2">
+      <div class="card" data-chart-card="chartRetModel">
+        <div class="card-header"><div><div class="card-title" id="title-chartRetModel">Retail: Model-wise (Click to filter)</div><div class="card-sub" id="sub-chartRetModel">11 Models = 171 Net Retail</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartRetModel')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartRetModel')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartRetModel"></canvas></div>
+      </div>
+      <div class="card" data-chart-card="chartRetLmdHd">
+        <div class="card-header"><div><div class="card-title" id="title-chartRetLmdHd">Retail: LMD (150) &amp; HD (21) (Click to filter)</div><div class="card-sub" id="sub-chartRetLmdHd">LMD 87.7% | HD 12.3%</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartRetLmdHd')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartRetLmdHd')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartRetLmdHd"></canvas></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card" data-chart-card="chartRetSeg">
+        <div class="card-header"><div><div class="card-title" id="title-chartRetSeg">Retail: Segment-wise (Click to filter)</div><div class="card-sub" id="sub-chartRetSeg">Primary Segment</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartRetSeg')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartRetSeg')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartRetSeg"></canvas></div>
+      </div>
+      <div class="card" data-chart-card="chartRetTon">
+        <div class="card-header"><div><div class="card-title" id="title-chartRetTon">Retail: Ton-wise (Click to filter)</div><div class="card-sub" id="sub-chartRetTon">5T to 31T</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartRetTon')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartRetTon')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartRetTon"></canvas></div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: FOLLOW-UP, LOGISTICS & 3 ORG/DIV/DISTRIBUTOR CHARTS -->
+    <div class="sec-head" id="sec-followup">
+      <h2>7. Follow-Up, Logistics Stock &amp; Division / Org / Distributor (3 Charts)</h2>
+      <span>JCP Adherence: 93% New / 108% Existing | Stock: 919 (180 Phys + 739 Trn)</span>
+    </div>
+    <div class="grid-2">
+      <div class="card" data-chart-card="chartJCP">
+        <div class="card-header"><div><div class="card-title" id="title-chartJCP">JCP Planned vs Completed Follow-Ups</div><div class="card-sub" id="sub-chartJCP">3,296 Field Visits (3.63/DSE/day)</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartJCP')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartJCP')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartJCP"></canvas></div>
+      </div>
+      <div class="card" data-chart-card="chartDailyStock">
+        <div class="card-header"><div><div class="card-title" id="title-chartDailyStock">Daily Stock: Physical (180) vs Transit (739)</div><div class="card-sub" id="sub-chartDailyStock">01–27 Dec 2026</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartDailyStock')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartDailyStock')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartDailyStock"></canvas></div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card" data-chart-card="chartShareDivision">
+        <div class="card-header"><div><div class="card-title" id="title-chartShareDivision">Division Comparison</div><div class="card-sub" id="sub-chartShareDivision">HD / LD / MD Truck Stock</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartShareDivision')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartShareDivision')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartShareDivision"></canvas></div>
+      </div>
+      <div class="card" data-chart-card="chartShareOrg">
+        <div class="card-header"><div><div class="card-title" id="title-chartShareOrg">Organization Overview</div><div class="card-sub" id="sub-chartShareOrg">E140 — Runner Motors PLC.</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartShareOrg')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartShareOrg')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartShareOrg"></canvas></div>
+      </div>
+      <div class="card" data-chart-card="chartShareDistributor">
+        <div class="card-header"><div><div class="card-title" id="title-chartShareDistributor">Distributor / Unit Stock</div><div class="card-sub" id="sub-chartShareDistributor">X140 Dhaka vs X141–X149</div></div><div class="card-actions"><button class="btn-sm" onclick="openChartModal('chartShareDistributor')">Edit</button><button class="btn-sm btn-danger" onclick="deleteChartCard('chartShareDistributor')">Delete</button></div></div>
+        <div class="chart-box"><canvas id="chartShareDistributor"></canvas></div>
+      </div>
+    </div>
+
+    <!-- SECTION 8: BOTTOM UNIFIED DETAIL DATA (RETAIL 199 + PIPELINE 81 + FY CONV 172) -->
+    <div class="sec-head" id="detailSection">
+      <h2>8. Bottom Detail Data — Filterable &amp; Editable Records</h2>
+      <span>Auto-scrolls here &amp; filters when you click any Chart above</span>
+    </div>
+    <div class="card">
+      <div class="detail-tabs">
+        <button class="detail-tab active" data-dp="dp-retail" onclick="switchDetail('dp-retail',this)">Retail Invoices (DSM/DSE/Seg/Ton — 199 Rows)</button>
+        <button class="detail-tab" data-dp="dp-pipe" onclick="switchDetail('dp-pipe',this)">Live Pipeline (DSM &amp; DSE/TSE — 81 Rows)</button>
+        <button class="detail-tab" data-dp="dp-fy" onclick="switchDetail('dp-fy',this)">FY Conversion (DSM &amp; DSE/TSE — 172 Rows)</button>
+      </div>
+      <div class="filter-bar" style="background:#eff6ff;border-color:#bfdbfe;">
+        <strong>Quick Filterable Tabs (Click to jump &amp; filter):</strong>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRVert','LMD','Vertical')">LMD (150)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRVert','HD','Vertical')">HD (21)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRSeg','MARKET LOAD','Segment')">Market Load (78)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRSeg','GENERAL DISTRIBUTION','Segment')">General Dist. (47)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRSeg','BUILDING & CONSTRUCT','Segment')">Building &amp; Const. (24)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRTon','7 TON','Tonnage')">7 TON (42)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRTon','6.25 TON','Tonnage')">6.25 TON (39)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRTon','8.75 TON','Tonnage')">8.75 TON (31)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRTon','15 TON','Tonnage')">15 TON (25)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRTon','25 TON','Tonnage')">25 TON (13)</button>
+        <button class="btn-sm" onclick="drillDetail('dp-retail','fRTon','31 TON','Tonnage')">31 TON (8)</button>
+      </div>
+      <div class="active-drill" id="drillBanner"><span id="drillText">Filtered</span><button class="btn-sm" onclick="clearAllDetailFilters()">Clear Filter</button></div>
+
+      <!-- PANE A: RETAIL DETAIL -->
+      <div class="detail-pane active" id="dp-retail">
+        <div class="filter-bar">
+          <label>Model: <select id="fRModel" onchange="renderRetailDetail()"><option value="">All</option></select></label>
+          <label>Vertical: <select id="fRVert" onchange="renderRetailDetail()"><option value="">All</option></select></label>
+          <label>Segment: <select id="fRSeg" onchange="renderRetailDetail()"><option value="">All</option></select></label>
+          <label>Tonnage: <select id="fRTon" onchange="renderRetailDetail()"><option value="">All</option></select></label>
+          <label>DSM: <select id="fRDsm" onchange="renderRetailDetail()"><option value="">All</option></select></label>
+          <label>DSE/TSE: <select id="fRDse" onchange="renderRetailDetail()"><option value="">All</option></select></label>
+          <label>Search: <input type="text" id="fRSearch" placeholder="Chassis / Inv..." oninput="renderRetailDetail()" /></label>
+          <button class="btn-sm" onclick="clearAllDetailFilters()">Reset</button>
+          <button class="btn-sm" onclick="exportTableCSV('retail')">CSV</button>
+        </div>
+        <div class="table-wrap" style="max-height:460px;"><table id="tbl-rDetail"><thead><tr><th>Model</th><th>Vert</th><th>Ton</th><th>Segment</th><th>Div / Area / Unit</th><th>DSM (Area)</th><th>DSE / TSE</th><th>Dealer / Zone</th><th>Chassis</th><th>Invoice</th><th class="num">Qty</th><th class="no-print"></th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <!-- PANE B: PIPELINE DSE DETAIL -->
+      <div class="detail-pane" id="dp-pipe">
+        <div class="filter-bar">
+          <label>DSM (Area): <select id="fPDsm" onchange="renderPipeDetail()"><option value="">All</option></select></label>
+          <label>DSE / TSE: <select id="fPDse" onchange="renderPipeDetail()"><option value="">All</option></select></label>
+          <label>Search: <input type="text" id="fPSearch" placeholder="DSM / DSE / Code..." oninput="renderPipeDetail()" /></label>
+          <button class="btn-sm" onclick="clearAllDetailFilters()">Reset</button>
+          <button class="btn-sm" onclick="exportTableCSV('dse')">CSV</button>
+        </div>
+        <div class="table-wrap" style="max-height:460px;"><table id="tbl-pDetail"><thead><tr><th>Div / Area / Unit</th><th>DSM (Area)</th><th>Code</th><th>DSE / TSE</th><th class="num">Init</th><th class="num">Enq</th><th class="num">BP</th><th class="num">Conf</th><th class="num">FinAw</th><th class="num">FinClr</th><th class="num">Active</th><th class="no-print"></th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <!-- PANE C: FY CONVERSION DETAIL -->
+      <div class="detail-pane" id="dp-fy">
+        <div class="filter-bar">
+          <label>FY: <select id="fFySel" onchange="renderFyDetail()"><option value="FY 2026-27 YTD">FY 2026-27 YTD</option><option value="FY 2025-26">FY 2025-26</option><option value="">Both FYs</option></select></label>
+          <label>DSM (Area): <select id="fFyDsm" onchange="renderFyDetail()"><option value="">All</option></select></label>
+          <label>DSE / TSE: <select id="fFyDse" onchange="renderFyDetail()"><option value="">All</option></select></label>
+          <label>Search: <input type="text" id="fFySearch" placeholder="DSM / DSE..." oninput="renderFyDetail()" /></label>
+          <button class="btn-sm" onclick="clearAllDetailFilters()">Reset</button>
+          <button class="btn-sm" onclick="exportTableCSV('fyConv')">CSV</button>
+        </div>
+        <div class="table-wrap" style="max-height:460px;"><table id="tbl-fyDetail"><thead><tr><th>FY</th><th>Div / Area / Unit</th><th>DSM (Area)</th><th>DSE / TSE</th><th class="num">Follow-Ups</th><th class="num">Enquiry</th><th class="num">BP</th><th class="num">Conf</th><th class="num">Retail</th><th class="num">Conv %</th><th class="no-print"></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="chartModal">
+    <div class="modal">
+      <h3>Edit Chart Settings</h3>
+      <input type="hidden" id="editChartId" />
+      <div class="form-group"><label>Chart Title</label><input type="text" id="editChartTitle" /></div>
+      <div class="form-group"><label>Subtitle</label><input type="text" id="editChartSub" /></div>
+      <div class="form-group"><label>Chart Type</label><select id="editChartType"><option value="bar">Bar (Vertical)</option><option value="horizontalBar">Bar (Horizontal)</option><option value="line">Line</option><option value="doughnut">Doughnut</option><option value="pie">Pie</option></select></div>
+      <div class="form-group"><label>Color</label><input type="color" id="editChartColor" value="#2563eb" style="height:38px;padding:2px;" /></div>
+      <div class="modal-footer"><button class="btn-sm" onclick="closeChartModal()">Cancel</button><button class="btn-sm btn-primary" onclick="saveChartModal()">Save</button></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'vecv_gh_DIV-4_v1';
+    const DEFAULT_DATA = {
+      funnel: [
+        { stage:'Inquiry Created', hd:149, lmd:779, sub5t:4, color:'#1e3a8a' },
+        { stage:'Business Proposal', hd:96, lmd:425, sub5t:4, color:'#2563eb' },
+        { stage:'Confirmation', hd:61, lmd:239, sub5t:0, color:'#0d9488' },
+        { stage:'Finance Cleared', hd:22, lmd:137, sub5t:0, color:'#059669' },
+        { stage:'Retail Achieved', hd:21, lmd:150, sub5t:0, color:'#16a34a' }
+      ],
+      fySummary: [{"fy": "FY 2019-20", "period": "SEP'19–MAR'20 (7m)", "fup": 526, "enq": 1457, "bp": 392, "conf": 317, "fa": 99, "fc": 6, "ret": 0, "stock": 749, "tp": 611, "comp": 3, "noncomp": 16}, {"fy": "FY 2020-21", "period": "APR'20–MAR'21 (12m)", "fup": 57432, "enq": 9871, "bp": 4007, "conf": 3625, "fa": 2376, "fc": 3037, "ret": 2390, "stock": 749, "tp": 29038, "comp": 503, "noncomp": 2502}, {"fy": "FY 2021-22", "period": "APR'21–MAR'22 (12m)", "fup": 72367, "enq": 7798, "bp": 3522, "conf": 3162, "fa": 1661, "fc": 2757, "ret": 2514, "stock": 1184, "tp": 16721, "comp": 997, "noncomp": 6372}, {"fy": "FY 2022-23", "period": "APR'22–MAR'23 (12m)", "fup": 91370, "enq": 5822, "bp": 3085, "conf": 2360, "fa": 905, "fc": 1906, "ret": 1761, "stock": 618, "tp": 22374, "comp": 826, "noncomp": 4142}, {"fy": "FY 2023-24", "period": "APR'23–MAR'24 (12m)", "fup": 142811, "enq": 4954, "bp": 3019, "conf": 1856, "fa": 712, "fc": 1271, "ret": 1078, "stock": 513, "tp": 12444, "comp": 776, "noncomp": 2966}, {"fy": "FY 2024-25", "period": "APR'24–MAR'25 (12m)", "fup": 82192, "enq": 5424, "bp": 3755, "conf": 2433, "fa": 980, "fc": 1922, "ret": 1432, "stock": 628, "tp": 5400, "comp": 1195, "noncomp": 2824}, {"fy": "FY 2025-26", "period": "APR'25–MAR'26 (12m)", "fup": 98365, "enq": 7529, "bp": 5199, "conf": 2898, "fa": 1314, "fc": 2205, "ret": 2114, "stock": 874, "tp": 9015, "comp": 1775, "noncomp": 3839}, {"fy": "FY 2026-27 YTD", "period": "APR'26–DEC'26 (9m)", "fup": 70753, "enq": 6340, "bp": 3781, "conf": 2048, "fa": 746, "fc": 1604, "ret": 1523, "stock": 919, "tp": 7696, "comp": 1590, "noncomp": 2847}],
+      fyConv: [{"fy": "FY 2026-27 YTD", "dsm": "Ahsan Md. Mirajul", "dse": "Lalmohon Chandra Roy", "fup": 347, "enq": 33, "bp": 12, "conf": 10, "fa": 0, "fc": 10, "ret": 12, "div": "DIV-4", "area": "COC-3", "unit": "COC-3"}, {"fy": "FY 2026-27 YTD", "dsm": "Ahsan Md. Mirajul", "dse": "MIA MD. BAREK", "fup": 873, "enq": 73, "bp": 29, "conf": 24, "fa": 0, "fc": 10, "ret": 10, "div": "DIV-4", "area": "COC-3", "unit": "COC3-2"}, {"fy": "FY 2026-27 YTD", "dsm": "Ahsan Md. Mirajul", "dse": "Provash Sarker", "fup": 15, "enq": 18, "bp": 0, "conf": 0, "fa": 0, "fc": 0, "ret": 0, "div": "DIV-4", "area": "COC-3", "unit": "COC-3"}, {"fy": "FY 2026-27 YTD", "dsm": "Foysal Md. Amin Jan", "dse": "Hossain Md. Naim", "fup": 613, "enq": 43, "bp": 34, "conf": 18, "fa": 16, "fc": 17, "ret": 17, "div": "DIV-4", "area": "COC-2", "unit": "COC2-1"}, {"fy": "FY 2026-27 YTD", "dsm": "Foysal Md. Amin Jan", "dse": "ISLAM MD.SHAJJADUL", "fup": 255, "enq": 50, "bp": 14, "conf": 12, "fa": 5, "fc": 9, "ret": 7, "div": "DIV-4", "area": "COC-2", "unit": "COC2-2"}, {"fy": "FY 2026-27 YTD", "dsm": "HOSSAIN MD. MOBIN", "dse": "Faruque Md. Omar", "fup": 658, "enq": 30, "bp": 21, "conf": 18, "fa": 9, "fc": 0, "ret": 7, "div": "DIV-4", "area": "COC-1", "unit": "COC3-3"}, {"fy": "FY 2026-27 YTD", "dsm": "HOSSAIN MD. MOBIN", "dse": "Hosen MD. Alamgir", "fup": 246, "enq": 96, "bp": 48, "conf": 37, "fa": 17, "fc": 25, "ret": 22, "div": "DIV-4", "area": "COC-1", "unit": "COC-1"}, {"fy": "FY 2026-27 YTD", "dsm": "HOSSAIN MD. MOBIN", "dse": "Hossain Md Shahadat", "fup": 326, "enq": 51, "bp": 25, "conf": 18, "fa": 18, "fc": 13, "ret": 11, "div": "DIV-4", "area": "COC-1", "unit": "SCOC1-1"}, {"fy": "FY 2026-27 YTD", "dsm": "HOSSAIN MD. MOBIN", "dse": "Hossain Md.Biplob", "fup": 288, "enq": 102, "bp": 61, "conf": 16, "fa": 10, "fc": 10, "ret": 7, "div": "DIV-4", "area": "COC-1", "unit": "COC1-3"}, {"fy": "FY 2025-26", "dsm": "Ahsan Md. Mirajul", "dse": "Lalmohon Chandra Roy", "fup": 49, "enq": 11, "bp": 6, "conf": 6, "fa": 0, "fc": 4, "ret": 1, "div": "DIV-4", "area": "COC-3", "unit": "COC-3"}, {"fy": "FY 2025-26", "dsm": "Ahsan Md. Mirajul", "dse": "MIA MD. BAREK", "fup": 2904, "enq": 117, "bp": 49, "conf": 36, "fa": 2, "fc": 24, "ret": 17, "div": "DIV-4", "area": "COC-3", "unit": "COC3-2"}, {"fy": "FY 2025-26", "dsm": "Ahsan Md. Mirajul", "dse": "Sarker Shanta", "fup": 27, "enq": 2, "bp": 1, "conf": 1, "fa": 0, "fc": 1, "ret": 1, "div": "DIV-4", "area": "COC-3", "unit": "COC-3"}, {"fy": "FY 2025-26", "dsm": "Foysal Md. Amin Jan", "dse": "Hossain Md. Naim", "fup": 2087, "enq": 67, "bp": 65, "conf": 48, "fa": 31, "fc": 29, "ret": 25, "div": "DIV-4", "area": "COC-2", "unit": "COC2-1"}, {"fy": "FY 2025-26", "dsm": "Foysal Md. Amin Jan", "dse": "ISLAM MD.SHAJJADUL", "fup": 2, "enq": 8, "bp": 2, "conf": 0, "fa": 0, "fc": 0, "ret": 0, "div": "DIV-4", "area": "COC-2", "unit": "COC2-2"}, {"fy": "FY 2025-26", "dsm": "HOSSAIN MD. MOBIN", "dse": "Faruque Md. Omar", "fup": 2926, "enq": 143, "bp": 74, "conf": 69, "fa": 53, "fc": 0, "ret": 45, "div": "DIV-4", "area": "COC-1", "unit": "COC3-3"}, {"fy": "FY 2025-26", "dsm": "HOSSAIN MD. MOBIN", "dse": "Hosen MD. Alamgir", "fup": 10, "enq": 16, "bp": 10, "conf": 8, "fa": 5, "fc": 7, "ret": 4, "div": "DIV-4", "area": "COC-1", "unit": "COC-1"}, {"fy": "FY 2025-26", "dsm": "HOSSAIN MD. MOBIN", "dse": "Hossain Md Shahadat", "fup": 1, "enq": 2, "bp": 1, "conf": 0, "fa": 0, "fc": 0, "ret": 0, "div": "DIV-4", "area": "COC-1", "unit": "SCOC1-1"}, {"fy": "FY 2025-26", "dsm": "HOSSAIN MD. MOBIN", "dse": "Hossain Md.Biplob", "fup": 6, "enq": 9, "bp": 2, "conf": 0, "fa": 0, "fc": 0, "ret": 0, "div": "DIV-4", "area": "COC-1", "unit": "COC1-3"}, {"fy": "FY 2025-26", "dsm": "HOSSAIN MD. MOBIN", "dse": "Rahman Mostafijur", "fup": 2746, "enq": 78, "bp": 46, "conf": 12, "fa": 9, "fc": 9, "ret": 6, "div": "DIV-4", "area": "COC-1", "unit": "COC-1"}],
+      mpg: [
+        { mpg:'Pro 3015', enq:214, bp:68, conf:11, fa:2, fc:13, retail:25 },
+        { mpg:'PRO 1055CT', enq:116, bp:91, conf:17, fa:1, fc:5, retail:39 },
+        { mpg:'Pro 1075', enq:77, bp:58, conf:0, fa:0, fc:4, retail:42 },
+        { mpg:'PRO 5025T', enq:38, bp:34, conf:20, fa:0, fc:1, retail:13 },
+        { mpg:'Pro 6031', enq:48, bp:18, conf:10, fa:1, fc:6, retail:8 },
+        { mpg:'PRO 1080XPT', enq:19, bp:30, conf:6, fa:0, fc:2, retail:25 },
+        { mpg:'Pro 1112XP', enq:21, bp:19, conf:1, fa:0, fc:5, retail:2 },
+        { mpg:'Pro 1095XP', enq:27, bp:11, conf:7, fa:2, fc:1, retail:9 },
+        { mpg:'PRO 1080HT', enq:10, bp:20, conf:1, fa:0, fc:1, retail:6 },
+        { mpg:'Pro 1114XP', enq:18, bp:4, conf:1, fa:1, fc:0, retail:1 },
+        { mpg:'Pro 1049', enq:5, bp:4, conf:0, fa:0, fc:0, retail:0 },
+        { mpg:'Pro 6037', enq:1, bp:2, conf:6, fa:0, fc:0, retail:0 },
+        { mpg:'PRO 5025H', enq:5, bp:2, conf:1, fa:0, fc:0, retail:0 },
+        { mpg:'PRO 5040', enq:8, bp:0, conf:0, fa:0, fc:0, retail:0 },
+        { mpg:'Pro 1050', enq:6, bp:0, conf:0, fa:0, fc:0, retail:0 },
+        { mpg:'PRO 1050CT', enq:2, bp:0, conf:0, fa:0, fc:0, retail:1 },
+        { mpg:'Pro 1080XP', enq:1, bp:0, conf:0, fa:0, fc:0, retail:0 }
+      ],
+      source: [
+        { src:'Field Visit/ Cold Call', inq:792, bp:429, conf:239, fc:117, ret:128, pipe:873 },
+        { src:'BROKER & AGENTS', inq:112, bp:81, conf:51, fc:34, ret:34, pipe:182 },
+        { src:'Customer Meet', inq:9, bp:7, conf:4, fc:4, ret:4, pipe:5 },
+        { src:'Walk In', inq:6, bp:2, conf:1, fc:0, ret:1, pipe:9 },
+        { src:'Influencer meet', inq:6, bp:0, conf:0, fc:0, ret:0, pipe:7 },
+        { src:'Demo', inq:2, bp:2, conf:2, fc:1, ret:1, pipe:0 },
+        { src:'Tele Calling', inq:2, bp:2, conf:0, fc:2, ret:2, pipe:12 },
+        { src:'Referral', inq:2, bp:1, conf:0, fc:0, ret:0, pipe:7 },
+        { src:'DIGITAL MARKETING (Social)', inq:1, bp:1, conf:1, fc:1, ret:1, pipe:1 }
+      ],
+      loss: [
+        { v:'HD', r:'DISCOUNT - PRICING', al:0, sml:6, tata:3 },
+        { v:'HD', r:'AFTER MARKET ISSUES', al:0, sml:0, tata:1 },
+        { v:'HD', r:'COMPETITION LOYALIST', al:0, sml:0, tata:1 },
+        { v:'HD', r:'PAST PRODUCT EXPERIENCE', al:1, sml:0, tata:0 },
+        { v:'LMD', r:'DISCOUNT - PRICING', al:51, sml:1, tata:45 },
+        { v:'LMD', r:'PAST PRODUCT EXPERIENCE', al:7, sml:0, tata:1 },
+        { v:'LMD', r:'FINANCE ISSUE', al:0, sml:0, tata:7 },
+        { v:'LMD', r:'NETWORK ISSUES', al:0, sml:0, tata:3 },
+        { v:'LMD', r:'AFTER MARKET ISSUES', al:2, sml:0, tata:0 },
+        { v:'LMD', r:'COMPETITION LOYALIST', al:0, sml:2, tata:0 },
+        { v:'LMD', r:'RESALE VALUE', al:1, sml:0, tata:0 },
+        { v:'LMD', r:'SPECIFIC MODEL NOT AVAILABLE', al:1, sml:0, tata:0 }
+      ],
+      retail: [{"mpg": "PRO 1055CT", "vertical": "LMD", "tonnage": "6.25 TON", "fert": "86001694", "prodSeg": "Haulage", "chassis": "MC2D2CRC0UL594358", "dsmId": "806019", "dsmName": "Foysal Md. Amin Jan", "dealerCode": "X142", "dealerName": "RUNNER-MYMENSINGH", "zone": "Zone C", "invNo": "7011806156", "invDate": "24.12.2026", "payType": "FINANCIER", "dseName": "Hossain Md. Naim", "primSeg": "MARKET LOAD", "primApp": "MARKET LOAD/ MIX LOA", "invType": "Vehicle Invoice", "qty": 1, "div": "DIV-4", "area": "COC-2", "unit": "COC2-1"}, {"mpg": "Pro 1075", "vertical": "LMD", "tonnage": "7 TON", "fert": "85900999", "prodSeg": "Haulage", "chassis": "MC2B8HRC0UJ591883", "dsmId": "806019", "dsmName": "Foysal Md. Amin Jan", "dealerCode": "X142", "dealerName": "RUNNER-MYMENSINGH", "zone": "Zone C", "invNo": "7011804280", "invDate": "17.12.2026", "payType": "FINANCIER", "dseName": "Hossain Md. Naim", "primSeg": "MARKET LOAD", "primApp": "MARKET LOAD/ MIX LOA", "invType": "Vehicle Invoice", "qty": 1, "div": "DIV-4", "area": "COC-2", "unit": "COC2-1"}, {"mpg": "Pro 1075", "vertical": "LMD", "tonnage": "7 TON", "fert": "85905516", "prodSeg": "Haulage", "chassis": "MC2B8FRC0UD582911", "dsmId": "806019", "dsmName": "Foysal Md. Amin Jan", "dealerCode": "X142", "dealerName": "RUNNER-MYMENSINGH", "zone": "Zone C", "invNo": "7011804306", "invDate": "17.12.2026", "payType": "FINANCIER", "dseName": "Hossain Md. Naim", "primSeg": "MARKET LOAD", "primApp": "MARKET LOAD/ MIX LOA", "invType": "Vehicle Invoice", "qty": 1, "div": "DIV-4", "area": "COC-2", "unit": "COC2-1"}, {"mpg": "Pro 1075", "vertical": "LMD", "tonnage": "7 TON", "fert": "85905516", "prodSeg": "Haulage", "chassis": "MC2B8FRC0UD582913", "dsmId": "643507", "dsmName": "HOSSAIN MD. MOBIN", "dealerCode": "X142", "dealerName": "RUNNER-MYMENSINGH", "zone": "Zone C", "invNo": "7011804293", "invDate": "17.12.2026", "payType": "FINANCIER", "dseName": "Hosen MD. Alamgir", "primSeg": "MARKET LOAD", "primApp": "MARKET LOAD/ MIX LOA", "invType": "Vehicle Invoice", "qty": 1, "div": "DIV-4", "area": "COC-1", "unit": "COC-1"}, {"mpg": "PRO 5025T", "vertical": "HD", "tonnage": "25 TON", "fert": "82006958", "prodSeg": "Tipper", "chassis": "MC2U2GRC0UG023073", "dsmId": "806021", "dsmName": "Ahsan Md. Mirajul", "dealerCode": "X142", "dealerName": "RUNNER-MYMENSINGH", "zone": "Zone C", "invNo": "7011802267", "invDate": "07.12.2026", "payType": "CASH", "dseName": "Lalmohon Chandra Roy", "primSeg": "MINING", "primApp": "OTHERS", "invType": "Vehicle Invoice", "qty": 1, "div": "DIV-4", "area": "COC-3", "unit": "COC-3"}, {"mpg": "PRO 5025T", "vertical": "HD", "tonnage": "25 TON", "fert": "82006958", "prodSeg": "Tipper", "chassis": "MC2U2GRC0UK023243", "dsmId": "806021", "dsmName": "Ahsan Md. Mirajul", "dealerCode": "X142", "dealerName": "RUNNER-MYMENSINGH", "zone": "Zone C", "invNo": "7011804936", "invDate": "20.12.2026", "payType": "CASH", "dseName": "Lalmohon Chandra Roy", "primSeg": "MINING", "primApp": "OTHERS", "invType": "Vehicle Invoice", "qty": 1, "div": "DIV-4", "area": "COC-3", "unit": "COC-3"}],
+      dse: [{"div": "DIV-4", "area": "COC-3", "unit": "COC3-2", "dsm": "Ahsan Md. Mirajul", "code": "643752", "dse": "MIA MD. BAREK", "init": 9, "enq": 3, "bp": 0, "conf": 5, "fa": 0, "fc": 0}, {"div": "DIV-4", "area": "COC-3", "unit": "COC-3", "dsm": "Ahsan Md. Mirajul", "code": "806027", "dse": "Lalmohon Chandra Roy", "init": 4, "enq": 4, "bp": 0, "conf": 0, "fa": 0, "fc": 0}, {"div": "DIV-4", "area": "COC-2", "unit": "COC2-1", "dsm": "Foysal Md. Amin Jan", "code": "636443", "dse": "Hossain Md. Naim", "init": 4, "enq": 3, "bp": 1, "conf": 0, "fa": 0, "fc": 0}, {"div": "DIV-4", "area": "COC-2", "unit": "COC2-2", "dsm": "Foysal Md. Amin Jan", "code": "806041", "dse": "ISLAM MD.SHAJJADUL", "init": 12, "enq": 9, "bp": 2, "conf": 0, "fa": 0, "fc": 1}, {"div": "DIV-4", "area": "COC-1", "unit": "COC3-3", "dsm": "HOSSAIN MD. MOBIN", "code": "636448", "dse": "Faruque Md. Omar", "init": 5, "enq": 0, "bp": 1, "conf": 4, "fa": 0, "fc": 0}, {"div": "DIV-4", "area": "COC-1", "unit": "SCOC1-1", "dsm": "HOSSAIN MD. MOBIN", "code": "806016", "dse": "Hossain Md Shahadat", "init": 8, "enq": 5, "bp": 1, "conf": 0, "fa": 0, "fc": 2}, {"div": "DIV-4", "area": "COC-1", "unit": "COC-1", "dsm": "HOSSAIN MD. MOBIN", "code": "806018", "dse": "Hosen MD. Alamgir", "init": 14, "enq": 7, "bp": 1, "conf": 5, "fa": 0, "fc": 1}, {"div": "DIV-4", "area": "COC-1", "unit": "COC1-3", "dsm": "HOSSAIN MD. MOBIN", "code": "806040", "dse": "Hossain Md.Biplob", "init": 29, "enq": 9, "bp": 20, "conf": 0, "fa": 0, "fc": 0}],
+      chartMeta: {
+        chartAgeing:{title:'Active Pipeline by Ageing (1,103)',sub:'0–30d: 632 | 31–60d: 294 | 61–90d: 134 | >91d: 43',type:'bar',color:'#3b82f6',deleted:false},
+        chartMPG:{title:'Live Pipeline by MPG Model (17 Models)',sub:'Click bar to filter Retail Details',type:'bar',color:'#2563eb',deleted:false},
+        chartFYTrend:{title:'8-FY Inquiry vs Retail Trend',sub:'FY 2019-20 through FY 2026-27 YTD',type:'bar',color:'#2563eb',deleted:false},
+        chartFYDsmConv:{title:'Top 12 DSMs: Inquiry vs Retail (Click bar to filter FY Details)',sub:'Synced with Financial Year filter',type:'bar',color:'#16a34a',deleted:false},
+        chartPrediction:{title:'Model-Wise Sales Prediction (Actual vs Expected)',sub:'Click bar to filter Retail Details',type:'bar',color:'#16a34a',deleted:false},
+        chartSourceShare:{title:'Inquiry Source Share % (932 MTD)',sub:'Social/Digital: 0.11%',type:'doughnut',color:'#2563eb',deleted:false},
+        chartLossBrand:{title:'Actual Lost by Competitor Brand',sub:'TATA / Ashok Leyland / SML',type:'doughnut',color:'#dc2626',deleted:false},
+        chartLossReasons:{title:'Actual Lost by Reason (Clean Labels)',sub:'Discount - Pricing: 79.7%',type:'horizontalBar',color:'#dc2626',deleted:false},
+        chartRetModel:{title:'Retail: Model-wise (Click to filter)',sub:'11 Models = 171 Net Retail',type:'bar',color:'#2563eb',deleted:false},
+        chartRetLmdHd:{title:'Retail: LMD (150) & HD (21) (Click to filter)',sub:'LMD 87.7% | HD 12.3%',type:'doughnut',color:'#0d9488',deleted:false},
+        chartRetSeg:{title:'Retail: Segment-wise (Click to filter)',sub:'Primary Segment',type:'horizontalBar',color:'#7c3aed',deleted:false},
+        chartRetTon:{title:'Retail: Ton-wise (Click to filter)',sub:'5T to 31T',type:'bar',color:'#0d9488',deleted:false},
+        chartJCP:{title:'JCP Planned vs Completed Follow-Ups',sub:'3,296 Field Visits (3.63/DSE/day)',type:'bar',color:'#16a34a',deleted:false},
+        chartDailyStock:{title:'Daily Stock: Physical (180) vs Transit (739)',sub:'01–27 Dec 2026',type:'line',color:'#0f172a',deleted:false},
+        chartShareDivision:{title:'Division Comparison',sub:'HD / LD / MD Truck Stock',type:'bar',color:'#2563eb',deleted:false},
+        chartShareOrg:{title:'Organization Overview',sub:'E140 — Runner Motors PLC.',type:'bar',color:'#0f172a',deleted:false},
+        chartShareDistributor:{title:'Distributor / Unit Stock',sub:'X140 Dhaka vs X141–X149',type:'bar',color:'#0d9488',deleted:false}
+      }
+    };
+
+    const dailyData = [
+      ['01 Dec',100,600,700],['02 Dec',103,591,694],['03 Dec',107,587,694],['04 Dec',107,589,696],
+      ['05 Dec',108,589,697],['06 Dec',106,583,689],['07 Dec',104,582,686],['08 Dec',103,579,682],
+      ['09 Dec',119,574,693],['10 Dec',126,566,692],['11 Dec',126,576,702],['12 Dec',126,558,684],
+      ['13 Dec',110,564,674],['14 Dec',165,577,742],['15 Dec',165,575,740],['16 Dec',165,580,745],
+      ['17 Dec',162,597,759],['18 Dec',162,617,779],['19 Dec',162,617,779],['20 Dec',163,615,778],
+      ['21 Dec',162,621,783],['22 Dec',162,631,793],['23 Dec',141,697,838],['24 Dec',150,714,864],
+      ['25 Dec',150,718,868],['26 Dec',181,709,890],['27 Dec',180,739,919]
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || structuredClone(DEFAULT_DATA);
+    const charts = {};
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function resetAllData() { if (!confirm('Reset all data to original SAP Portal export?')) return; state = structuredClone(DEFAULT_DATA); saveState(); renderAll(); }
+    function restoreDeletedCharts() { Object.keys(state.chartMeta).forEach(k => state.chartMeta[k].deleted = false); saveState(); renderAll(); }
+    function deleteChartCard(id) { if (!confirm('Delete this chart?')) return; state.chartMeta[id].deleted = true; saveState(); renderAll(); }
+    function openChartModal(id) {
+      const m = state.chartMeta[id];
+      document.getElementById('editChartId').value = id;
+      document.getElementById('editChartTitle').value = m.title;
+      document.getElementById('editChartSub').value = m.sub;
+      document.getElementById('editChartType').value = m.type;
+      document.getElementById('editChartColor').value = m.color;
+      document.getElementById('chartModal').classList.add('open');
+    }
+    function closeChartModal() { document.getElementById('chartModal').classList.remove('open'); }
+    function saveChartModal() {
+      const id = document.getElementById('editChartId').value;
+      state.chartMeta[id].title = document.getElementById('editChartTitle').value;
+      state.chartMeta[id].sub = document.getElementById('editChartSub').value;
+      state.chartMeta[id].type = document.getElementById('editChartType').value;
+      state.chartMeta[id].color = document.getElementById('editChartColor').value;
+      saveState(); closeChartModal(); renderAll();
+    }
+
+    function switchDetail(paneId, btn) {
+      document.querySelectorAll('.detail-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.detail-pane').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else document.querySelector(`.detail-tab[data-dp="${paneId}"]`).classList.add('active');
+      document.getElementById(paneId).classList.add('active');
+    }
+
+    function drillDetail(paneId, filterId, val, label) {
+      switchDetail(paneId);
+      clearAllDetailFilters(false);
+      if (filterId && document.getElementById(filterId)) document.getElementById(filterId).value = val;
+      document.getElementById('drillText').innerText = `Filtered ${label}: ${val}`;
+      document.getElementById('drillBanner').classList.add('show');
+      renderRetailDetail(); renderPipeDetail(); renderFyDetail();
+      document.getElementById('detailSection').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    function applyGlobalFilter() {
+      const dsm = document.getElementById('gDsm').value;
+      const dse = document.getElementById('gDse').value;
+      const seg = document.getElementById('gSeg').value;
+      const ton = document.getElementById('gTon').value;
+      document.getElementById('fRDsm').value = dsm;
+      document.getElementById('fPDsm').value = dsm;
+      document.getElementById('fFyDsm').value = dsm;
+      document.getElementById('fRDse').value = dse;
+      document.getElementById('fPDse').value = dse;
+      document.getElementById('fFyDse').value = dse;
+      document.getElementById('fRSeg').value = seg;
+      document.getElementById('fRTon').value = ton;
+      const activeParts = [dsm&&('DSM: '+dsm), dse&&('DSE: '+dse), seg&&('Seg: '+seg), ton&&('Ton: '+ton)].filter(Boolean);
+      if (activeParts.length) {
+        document.getElementById('drillText').innerText = 'Global Filter -> ' + activeParts.join(' | ');
+        document.getElementById('drillBanner').classList.add('show');
+      } else {
+        document.getElementById('drillBanner').classList.remove('show');
+      }
+      renderRetailDetail(); renderPipeDetail(); renderFyDetail();
+      if (activeParts.length) document.getElementById('detailSection').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    function clearAllDetailFilters(rerender = true) {
+      ['gDsm','gDse','gSeg','gTon','fRModel','fRVert','fRSeg','fRTon','fRDsm','fRDse','fRSearch','fPDsm','fPDse','fPSearch','fFyDsm','fFyDse','fFySearch'].forEach(id => {
+        if (document.getElementById(id)) document.getElementById(id).value = '';
+      });
+      document.getElementById('drillBanner').classList.remove('show');
+      if (rerender) { renderRetailDetail(); renderPipeDetail(); renderFyDetail(); }
+    }
+
+    function addRow(key) {
+      if (key === 'funnel') state.funnel.push({ stage:'New Stage', hd:0, lmd:0, sub5t:0, color:'#64748b' });
+      if (key === 'mpg') state.mpg.push({ mpg:'New Model', enq:5, bp:2, conf:1, fa:0, fc:0, retail:0 });
+      if (key === 'loss') state.loss.push({ v:'LMD', r:'NEW REASON', al:0, sml:0, tata:1 });
+      saveState(); renderAll();
+    }
+
+    function exportTableCSV(key) {
+      const rows = state[key]; if (!rows || !rows.length) return;
+      const headers = Object.keys(rows[0]);
+      const csv = [headers.join(','), ...rows.map(r => headers.map(h => `"${String(r[h]).replace(/"/g,'""')}"`).join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' }));
+      a.download = `VECV_Combined_${key}.csv`; a.click();
+    }
+
+    function renderFunnel() {
+      const wrap = document.getElementById('visualFunnel'); const tbody = document.querySelector('#tbl-funnel tbody');
+      wrap.innerHTML = ''; tbody.innerHTML = '';
+      const base = (state.funnel[0] ? (state.funnel[0].hd+state.funnel[0].lmd+state.funnel[0].sub5t) : 1) || 1;
+      const widths = [100,82,66,52,42,34];
+      state.funnel.forEach((f, idx) => {
+        const tot = (Number(f.hd)||0)+(Number(f.lmd)||0)+(Number(f.sub5t)||0);
+        const pct = (tot/base*100).toFixed(1)+'%';
+        const div = document.createElement('div'); div.className='funnel-step'; div.style.width=(widths[idx]||34)+'%'; div.style.background=f.color||'#2563eb';
+        div.innerHTML = `<span>${f.stage}</span><span>${tot} (${pct})</span>`; wrap.appendChild(div);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td contenteditable="true" data-k="stage">${f.stage}</td><td class="num" contenteditable="true" data-k="hd">${f.hd}</td><td class="num" contenteditable="true" data-k="lmd">${f.lmd}</td><td class="num" contenteditable="true" data-k="sub5t">${f.sub5t}</td><td class="num"><strong>${tot}</strong></td><td class="num">${pct}</td><td class="no-print"><button class="row-del">✕</button></td>`;
+        tr.querySelectorAll('[contenteditable="true"]').forEach(td => td.addEventListener('blur', () => { const k=td.dataset.k; state.funnel[idx][k]=k==='stage'?td.innerText.trim():(parseFloat(td.innerText.trim())||0); saveState(); renderAll(); }));
+        tr.querySelector('.row-del').addEventListener('click', () => { state.funnel.splice(idx,1); saveState(); renderAll(); });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderFySummary() {
+      const tbody = document.querySelector('#tbl-fySummary tbody'); tbody.innerHTML = '';
+      state.fySummary.forEach((r, idx) => {
+        const pct = r.enq ? (r.ret/r.enq*100).toFixed(1)+'%' : '0.0%';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td contenteditable="true" data-k="fy"><strong>${r.fy}</strong></td><td contenteditable="true" data-k="period">${r.period}</td><td class="num" contenteditable="true" data-k="fup">${r.fup.toLocaleString()}</td><td class="num" contenteditable="true" data-k="enq">${r.enq.toLocaleString()}</td><td class="num" contenteditable="true" data-k="bp">${r.bp.toLocaleString()}</td><td class="num" contenteditable="true" data-k="conf">${r.conf.toLocaleString()}</td><td class="num" contenteditable="true" data-k="ret"><strong>${r.ret.toLocaleString()}</strong></td><td class="num"><strong>${pct}</strong></td><td class="num" contenteditable="true" data-k="comp">${r.comp.toLocaleString()}</td><td class="num" contenteditable="true" data-k="stock">${r.stock.toLocaleString()}</td><td class="no-print"><button class="row-del">✕</button></td>`;
+        tr.querySelectorAll('[contenteditable="true"]').forEach(td => td.addEventListener('blur', () => { const k=td.dataset.k; state.fySummary[idx][k]=['fy','period'].includes(k)?td.innerText.trim():(parseInt(td.innerText.replace(/,/g,''))||0); saveState(); renderAll(); }));
+        tr.querySelector('.row-del').addEventListener('click', () => { state.fySummary.splice(idx,1); saveState(); renderAll(); });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPrediction() {
+      const wEnq=(parseFloat(document.getElementById('wEnq').value)||0)/100, wBp=(parseFloat(document.getElementById('wBp').value)||0)/100, wConf=(parseFloat(document.getElementById('wConf').value)||0)/100, wFa=(parseFloat(document.getElementById('wFa').value)||0)/100, wFc=(parseFloat(document.getElementById('wFc').value)||0)/100;
+      const tbody = document.querySelector('#tbl-mpg tbody'); tbody.innerHTML = '';
+      let sAct=0, sPred=0, sPipe=0;
+      const res = state.mpg.map((m, idx) => {
+        const pipe = m.enq+m.bp+m.conf+m.fa+m.fc;
+        const pred = Math.round(m.enq*wEnq+m.bp*wBp+m.conf*wConf+m.fa*wFa+m.fc*wFc);
+        const proj = m.retail+pred;
+        sAct+=m.retail; sPred+=pred; sPipe+=pipe;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td contenteditable="true" data-k="mpg">${m.mpg}</td><td class="num">${pipe}</td><td class="num" contenteditable="true" data-k="retail">${m.retail}</td><td class="num" style="color:#2563eb;font-weight:700;">+${pred}</td><td class="num" style="color:#16a34a;font-weight:800;">${proj}</td><td class="no-print"><button class="row-del">✕</button></td>`;
+        tr.querySelectorAll('[contenteditable="true"]').forEach(td => td.addEventListener('blur', () => { const k=td.dataset.k; state.mpg[idx][k]=k==='mpg'?td.innerText.trim():(parseFloat(td.innerText.trim())||0); saveState(); renderAll(); }));
+        tr.querySelector('.row-del').addEventListener('click', () => { state.mpg.splice(idx,1); saveState(); renderAll(); });
+        tbody.appendChild(tr);
+        return { ...m, pipe, pred, proj };
+      });
+      tbody.insertAdjacentHTML('beforeend', `<tr class="total-row"><td>Total</td><td class="num">${sPipe}</td><td class="num">${sAct}</td><td class="num">+${sPred}</td><td class="num">${sAct+sPred}</td><td class="no-print"></td></tr>`);
+      document.getElementById('kpiProjTop').innerText = sAct + sPred;
+      document.getElementById('kpiProjSub').innerText = `${sAct} Actual + ${sPred} Predicted`;
+      return res;
+    }
+
+    function renderSourceTable() {
+      const tbody = document.querySelector('#tbl-source tbody'); tbody.innerHTML = '';
+      const totInq = state.source.reduce((s, r) => s + (Number(r.inq)||0), 0) || 1;
+      state.source.forEach((r, idx) => {
+        const share = (r.inq/totInq*100).toFixed(2)+'%'; const d = r.inq||1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td contenteditable="true" data-k="src"><strong>${r.src}</strong></td><td class="num" contenteditable="true" data-k="inq">${r.inq}</td><td class="num"><strong>${share}</strong></td><td class="num">${r.bp} (${r.inq?Math.round(r.bp/d*100)+'%':'—'})</td><td class="num">${r.conf} (${r.inq?Math.round(r.conf/d*100)+'%':'—'})</td><td class="num">${r.ret} (${r.inq?Math.round(r.ret/d*100)+'%':'—'})</td><td class="num">${r.pipe}</td><td class="no-print"><button class="row-del">✕</button></td>`;
+        tr.querySelector('.row-del').addEventListener('click', () => { state.source.splice(idx,1); saveState(); renderAll(); });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderLossTable() {
+      const fv = document.getElementById('fLossVert').value;
+      const tbody = document.querySelector('#tbl-loss tbody'); tbody.innerHTML = '';
+      let sums = { al:0, sml:0, tata:0, tot:0, allTot:0 }; const filteredRows = [];
+      state.loss.forEach((r, idx) => {
+        const tot = r.al+r.sml+r.tata; sums.allTot += tot;
+        if (fv && r.v !== fv) return;
+        sums.al+=r.al; sums.sml+=r.sml; sums.tata+=r.tata; sums.tot+=tot; filteredRows.push({ ...r, tot });
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td contenteditable="true" data-k="v">${r.v}</td><td contenteditable="true" data-k="r">${r.r}</td><td class="num" contenteditable="true" data-k="al">${r.al}</td><td class="num" contenteditable="true" data-k="sml">${r.sml}</td><td class="num" contenteditable="true" data-k="tata">${r.tata}</td><td class="num"><strong>${tot}</strong></td><td class="no-print"><button class="row-del">✕</button></td>`;
+        tr.querySelectorAll('[contenteditable="true"]').forEach(td => td.addEventListener('blur', () => { const k=td.dataset.k; state.loss[idx][k]=['v','r'].includes(k)?td.innerText.trim():(parseInt(td.innerText.trim())||0); saveState(); renderAll(); }));
+        tr.querySelector('.row-del').addEventListener('click', () => { state.loss.splice(idx,1); saveState(); renderAll(); });
+        tbody.appendChild(tr);
+      });
+      tbody.insertAdjacentHTML('beforeend', `<tr class="total-row"><td colspan="2">Filtered Total</td><td class="num">${sums.al}</td><td class="num">${sums.sml}</td><td class="num">${sums.tata}</td><td class="num">${sums.tot}</td><td class="no-print"></td></tr>`);
+      document.getElementById('kpiLossTop').innerText = sums.allTot;
+      return { sums, filteredRows };
+    }
+
+    function renderRetailDetail() {
+      const fm=document.getElementById('fRModel').value, fv=document.getElementById('fRVert').value, fs=document.getElementById('fRSeg').value, ft=document.getElementById('fRTon').value, fdsm=document.getElementById('fRDsm').value, fdse=document.getElementById('fRDse').value, q=document.getElementById('fRSearch').value.trim().toLowerCase();
+      const tbody = document.querySelector('#tbl-rDetail tbody'); tbody.innerHTML = '';
+      let sum = 0, cnt = 0;
+      state.retail.forEach((r, idx) => {
+        if (fm && r.mpg!==fm) return; if (fv && r.vertical!==fv) return; if (fs && r.primSeg!==fs) return; if (ft && r.tonnage!==ft) return; if (fdsm && r.dsmName!==fdsm) return; if (fdse && r.dseName!==fdse) return;
+        if (q && !`${r.chassis} ${r.invNo} ${r.dealerName} ${r.dseName} ${r.dsmName} ${r.mpg}`.toLowerCase().includes(q)) return;
+        cnt++; sum += Number(r.qty)||0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.mpg}</td><td>${r.vertical}</td><td>${r.tonnage}</td><td>${r.primSeg}</td><td><strong>${r.div}</strong> | ${r.area} | ${r.unit}</td><td>${r.dsmName}</td><td>${r.dseName}</td><td>${r.dealerName} (${r.zone})</td><td>${r.chassis}</td><td>${r.invNo}</td><td class="num" contenteditable="true">${r.qty}</td><td class="no-print"><button class="row-del">✕</button></td>`;
+        tr.querySelector('[contenteditable="true"]').addEventListener('blur', e => { state.retail[idx].qty = parseInt(e.target.innerText.trim())||0; saveState(); renderAll(); });
+        tr.querySelector('.row-del').addEventListener('click', () => { state.retail.splice(idx,1); saveState(); renderAll(); });
+        tbody.appendChild(tr);
+      });
+      tbody.insertAdjacentHTML('beforeend', `<tr class="total-row"><td colspan="9">Filtered Total (${cnt} rows)</td><td class="num">${sum}</td><td class="no-print"></td></tr>`);
+    }
+
+    function renderPipeDetail() {
+      const fdsm=document.getElementById('fPDsm').value, fdse=document.getElementById('fPDse').value, q=document.getElementById('fPSearch').value.trim().toLowerCase();
+      const tbody = document.querySelector('#tbl-pDetail tbody'); tbody.innerHTML = '';
+      let sI=0, sE=0, sB=0, sC=0, sFA=0, sFC=0, sA=0, cnt=0;
+      state.dse.forEach((r, idx) => {
+        if (fdsm && r.dsm!==fdsm) return; if (fdse && r.dse!==fdse) return;
+        if (q && !`${r.dsm} ${r.dse} ${r.code}`.toLowerCase().includes(q)) return;
+        cnt++; const act=r.enq+r.bp+r.conf+r.fa+r.fc;
+        sI+=r.init; sE+=r.enq; sB+=r.bp; sC+=r.conf; sFA+=r.fa; sFC+=r.fc; sA+=act;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><strong>${r.div}</strong> | ${r.area} | ${r.unit}</td><td>${r.dsm}</td><td>${r.code}</td><td>${r.dse}</td><td class="num">${r.init}</td><td class="num">${r.enq}</td><td class="num">${r.bp}</td><td class="num">${r.conf}</td><td class="num">${r.fa}</td><td class="num">${r.fc}</td><td class="num"><strong>${act}</strong></td><td class="no-print"><button class="row-del">✕</button></td>`;
+        tr.querySelector('.row-del').addEventListener('click', () => { state.dse.splice(idx,1); saveState(); renderAll(); });
+        tbody.appendChild(tr);
+      });
+      tbody.insertAdjacentHTML('beforeend', `<tr class="total-row"><td colspan="3">Filtered Total (${cnt} DSEs)</td><td class="num">${sI}</td><td class="num">${sE}</td><td class="num">${sB}</td><td class="num">${sC}</td><td class="num">${sFA}</td><td class="num">${sFC}</td><td class="num">${sA}</td><td class="no-print"></td></tr>`);
+    }
+
+    function renderFyDetail() {
+      const fy=document.getElementById('fFySel').value, fdsm=document.getElementById('fFyDsm').value, fdse=document.getElementById('fFyDse').value, q=document.getElementById('fFySearch').value.trim().toLowerCase();
+      const tbody = document.querySelector('#tbl-fyDetail tbody'); tbody.innerHTML = '';
+      let sF=0, sE=0, sB=0, sC=0, sR=0, cnt=0;
+      state.fyConv.forEach((r, idx) => {
+        if (fy && r.fy!==fy) return; if (fdsm && r.dsm!==fdsm) return; if (fdse && r.dse!==fdse) return;
+        if (q && !`${r.dsm} ${r.dse}`.toLowerCase().includes(q)) return;
+        cnt++; sF+=r.fup; sE+=r.enq; sB+=r.bp; sC+=r.conf; sR+=r.ret;
+        const pct = r.enq ? (r.ret/r.enq*100).toFixed(1)+'%' : '—';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.fy}</td><td><strong>${r.div}</strong> | ${r.area} | ${r.unit}</td><td>${r.dsm}</td><td>${r.dse}</td><td class="num">${r.fup}</td><td class="num">${r.enq}</td><td class="num">${r.bp}</td><td class="num">${r.conf}</td><td class="num"><strong>${r.ret}</strong></td><td class="num"><strong>${pct}</strong></td><td class="no-print"><button class="row-del">✕</button></td>`;
+        tr.querySelector('.row-del').addEventListener('click', () => { state.fyConv.splice(idx,1); saveState(); renderAll(); });
+        tbody.appendChild(tr);
+      });
+      const totPct = sE ? (sR/sE*100).toFixed(1)+'%' : '0.0%';
+      tbody.insertAdjacentHTML('beforeend', `<tr class="total-row"><td colspan="3">Filtered Total (${cnt} rows)</td><td class="num">${sF.toLocaleString()}</td><td class="num">${sE.toLocaleString()}</td><td class="num">${sB.toLocaleString()}</td><td class="num">${sC.toLocaleString()}</td><td class="num">${sR.toLocaleString()}</td><td class="num">${totPct}</td><td class="no-print"></td></tr>`);
+    }
+
+    function drawChart(id, labels, datasets, stacked = false, onClickFn = null) {
+      const card = document.querySelector(`[data-chart-card="${id}"]`); const meta = state.chartMeta[id];
+      if (!card || !meta) return; if (meta.deleted) { card.style.display='none'; return; }
+      card.style.display=''; document.getElementById('title-'+id).innerText=meta.title; document.getElementById('sub-'+id).innerText=meta.sub;
+      if (charts[id]) charts[id].destroy();
+      const isHoriz = meta.type === 'horizontalBar'; const chartType = isHoriz ? 'bar' : meta.type;
+      charts[id] = new Chart(document.getElementById(id), {
+        type: chartType, data: { labels, datasets },
+        plugins: [ChartDataLabels],
+        options: {
+          indexAxis: isHoriz ? 'y' : 'x', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 20, right: isHoriz ? 28 : 10 } },
+          scales: ['pie','doughnut'].includes(chartType) ? {} : { x:{stacked, ticks:{autoSkip:false}}, y:{stacked, beginAtZero:true, ticks:{autoSkip:false}} },
+          plugins: {
+            datalabels: {
+              color: ['pie','doughnut'].includes(chartType) ? '#ffffff' : (stacked ? '#ffffff' : '#0f172a'),
+              anchor: ['pie','doughnut'].includes(chartType) ? 'center' : (stacked ? 'center' : 'end'),
+              align: ['pie','doughnut'].includes(chartType) ? 'center' : (stacked ? 'center' : (isHoriz ? 'right' : 'top')),
+              font: { weight: 'bold', size: 11 },
+              formatter: (val) => val > 0 ? val.toLocaleString() : ''
+            }
+          },
+          onClick: (_, els) => { if (els && els.length>0 && onClickFn) onClickFn(labels[els[0].index]); }
+        }
+      });
+    }
+
+    function aggRet(fn) {
+      const m = {}; state.retail.forEach(r => { const k=fn(r); m[k]=(m[k]||0)+(Number(r.qty)||0); });
+      return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+    }
+
+    function renderAll() {
+      const fill = (id, vals) => { const s=document.getElementById(id); const c=s.value; s.innerHTML='<option value="">All</option>'+[...new Set(vals)].sort().map(v=>`<option value="${v}">${v}</option>`).join(''); s.value=c; };
+      fill('fRModel', state.retail.map(r=>r.mpg)); fill('fRVert', state.retail.map(r=>r.vertical)); fill('fRSeg', state.retail.map(r=>r.primSeg)); fill('fRTon', state.retail.map(r=>r.tonnage)); fill('fRDsm', state.retail.map(r=>r.dsmName)); fill('fRDse', state.retail.map(r=>r.dseName));
+      fill('fPDsm', state.dse.map(r=>r.dsm)); fill('fPDse', state.dse.map(r=>r.dse));
+      fill('fFyDsm', state.fyConv.map(r=>r.dsm)); fill('fFyDse', state.fyConv.map(r=>r.dse));
+      fill('gDsm', [...state.retail.map(r=>r.dsmName), ...state.dse.map(r=>r.dsm), ...state.fyConv.map(r=>r.dsm)]);
+      fill('gDse', [...state.retail.map(r=>r.dseName), ...state.dse.map(r=>r.dse), ...state.fyConv.map(r=>r.dse)]);
+      fill('gSeg', state.retail.map(r=>r.primSeg));
+      fill('gTon', state.retail.map(r=>r.tonnage));
+
+      renderFunnel(); renderFySummary(); const enrichedMpg = renderPrediction(); renderSourceTable(); const lossRes = renderLossTable();
+      renderRetailDetail(); renderPipeDetail(); renderFyDetail();
+
+      drawChart('chartAgeing', ['0–30d','31–60d','61–90d','>91d'], [
+        {label:'Enq',data:[334,184,91,7],backgroundColor:'#3b82f6'},{label:'BP',data:[225,84,40,12],backgroundColor:'#8b5cf6'},{label:'Conf',data:[65,15,3,1],backgroundColor:'#10b981'},{label:'FinClr',data:[3,10,0,22],backgroundColor:'#06b6d4'}
+      ], true, ()=>drillDetail('dp-pipe','','','Pipeline Details'));
+
+      drawChart('chartMPG', enrichedMpg.map(m=>m.mpg), [
+        {label:'Enq',data:enrichedMpg.map(m=>m.enq),backgroundColor:'#2563eb'},{label:'BP',data:enrichedMpg.map(m=>m.bp),backgroundColor:'#7c3aed'},{label:'Conf',data:enrichedMpg.map(m=>m.conf),backgroundColor:'#16a34a'},{label:'FinClr',data:enrichedMpg.map(m=>m.fc),backgroundColor:'#0d9488'}
+      ], true, val=>drillDetail('dp-retail','fRModel',val,'Model'));
+
+      drawChart('chartFYTrend', state.fySummary.map(f=>f.fy), [
+        {label:'Enquiry',data:state.fySummary.map(f=>f.enq),backgroundColor:'#2563eb'},{label:'Retail',data:state.fySummary.map(f=>f.ret),backgroundColor:'#16a34a'}
+      ], false, ()=>drillDetail('dp-fy','','','Financial Year Details'));
+
+      const fySel = document.getElementById('fFySel').value; const dsmTot = {};
+      state.fyConv.filter(r=>!fySel||r.fy===fySel).forEach(r=>{ if(!dsmTot[r.dsm]) dsmTot[r.dsm]={e:0,r:0}; dsmTot[r.dsm].e+=r.enq; dsmTot[r.dsm].r+=r.ret; });
+      const topFyDsm = Object.entries(dsmTot).sort((a,b)=>b[1].e-a[1].e).slice(0,12);
+      drawChart('chartFYDsmConv', topFyDsm.map(x=>x[0]), [
+        {label:'Enquiry',data:topFyDsm.map(x=>x[1].e),backgroundColor:'#3b82f6'},{label:'Retail',data:topFyDsm.map(x=>x[1].r),backgroundColor:'#16a34a'}
+      ], false, val=>drillDetail('dp-fy','fFyDsm',val,'FY DSM'));
+
+      drawChart('chartPrediction', enrichedMpg.map(m=>m.mpg), [
+        {label:'MTD Actual',data:enrichedMpg.map(m=>m.retail),backgroundColor:'#16a34a'},{label:'Predicted Add',data:enrichedMpg.map(m=>m.pred),backgroundColor:'#3b82f6'}
+      ], true, val=>drillDetail('dp-retail','fRModel',val,'Model'));
+
+      const actSrc = state.source.filter(s=>s.inq>0);
+      drawChart('chartSourceShare', actSrc.map(s=>s.src), [{label:'Inquiries',data:actSrc.map(s=>s.inq),backgroundColor:['#2563eb','#0d9488','#7c3aed','#f59e0b','#16a34a','#06b6d4','#dc2626','#64748b','#ec4899']}]);
+
+      drawChart('chartLossBrand', ['ASHOK LEYLAND','TATA','SML'], [{label:'Actual Lost',data:[lossRes.sums.al,lossRes.sums.tata,lossRes.sums.sml],backgroundColor:['#f97316','#dc2626','#eab308']}]);
+      const reasonTotals = {};
+      lossRes.filteredRows.forEach(r => { reasonTotals[r.r] = (reasonTotals[r.r]||0) + r.tot; });
+      const reasonSorted = Object.entries(reasonTotals).sort((a,b)=>b[1]-a[1]);
+      drawChart('chartLossReasons', reasonSorted.map(x=>x[0]), [{label:'Total Lost',data:reasonSorted.map(x=>x[1]),backgroundColor:state.chartMeta.chartLossReasons.color}]);
+
+      const rm=aggRet(r=>r.mpg), rv=aggRet(r=>r.vertical), rs=aggRet(r=>r.primSeg), rt=aggRet(r=>r.tonnage);
+      drawChart('chartRetModel', rm.map(x=>x[0]), [{label:'Net Retail',data:rm.map(x=>x[1]),backgroundColor:'#2563eb'}], false, val=>drillDetail('dp-retail','fRModel',val,'Retail Model'));
+      drawChart('chartRetLmdHd', rv.map(x=>x[0]), [{label:'Net Retail',data:rv.map(x=>x[1]),backgroundColor:['#0d9488','#2563eb']}], false, val=>drillDetail('dp-retail','fRVert',val,'Vertical'));
+      drawChart('chartRetSeg', rs.map(x=>x[0]), [{label:'Net Retail',data:rs.map(x=>x[1]),backgroundColor:'#7c3aed'}], false, val=>drillDetail('dp-retail','fRSeg',val,'Segment'));
+      drawChart('chartRetTon', rt.map(x=>x[0]), [{label:'Net Retail',data:rt.map(x=>x[1]),backgroundColor:'#0d9488'}], false, val=>drillDetail('dp-retail','fRTon',val,'Tonnage'));
+
+      drawChart('chartJCP', ['New TP','Existing TP'], [{label:'MTD Planned',data:[651,3246],backgroundColor:'#3b82f6'},{label:'MTD Completed',data:[608,3517],backgroundColor:'#16a34a'},{label:'Total Visits',data:[718,2578],backgroundColor:'#8b5cf6'}]);
+      drawChart('chartDailyStock', dailyData.map(d=>d[0]), [{label:'Total Stock',data:dailyData.map(d=>d[3]),borderColor:'#0f172a',fill:true,backgroundColor:'rgba(15,23,42,0.07)',tension:0.25},{label:'Transit',data:dailyData.map(d=>d[2]),borderColor:'#2563eb',tension:0.25},{label:'Physical',data:dailyData.map(d=>d[1]),borderColor:'#16a34a',tension:0.25}]);
+      drawChart('chartShareDivision', ['HD Truck','LD Truck','MD Truck'], [{label:'NOV 2026',data:[76,221,311],backgroundColor:'#94a3b8'},{label:'DEC 2026',data:[73,394,345],backgroundColor:'#2563eb'}]);
+      drawChart('chartShareOrg', ['2026 YTD Retail','Live Pipeline','DEC Inquiries','DEC Stock','PTEREX Lost','DEC Retail'], [{label:'E140 Runner Motors PLC.',data:[1990,1103,932,919,133,171],backgroundColor:['#0f172a','#2563eb','#0d9488','#f59e0b','#dc2626','#16a34a']}]);
+      drawChart('chartShareDistributor', ['X140 RUNNER-DHAKA','X141–X149 Regional'], [{label:'NOV 2026',data:[600,8],backgroundColor:'#94a3b8'},{label:'DEC 2026',data:[806,6],backgroundColor:'#0d9488'}]);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
