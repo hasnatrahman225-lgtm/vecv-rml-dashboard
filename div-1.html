@@ -138,11 +138,11 @@
   </header>
   <div style="background:#0f172a;padding:8px 28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid rgba(255,255,255,0.12);">
     <span style="color:#94a3b8;font-size:0.78rem;font-weight:700;">Shareable Division Views:</span>
-    <a href="index.html?v=20261229_100435" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">All Combined</a>
-    <a href="div-1.html?v=20261229_100435" style="color:#fff;background:#2563eb;padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-1 (Faisal Hossain)</a>
-    <a href="div-2.html?v=20261229_100435" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-2 (Faruk Akanda)</a>
-    <a href="div-3.html?v=20261229_100435" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-3 (Salahdin Osman)</a>
-    <a href="div-4.html?v=20261229_100435" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-4 (Ashrafuzzaman)</a>
+    <a href="index.html?v=20261229_101102" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">All Combined</a>
+    <a href="div-1.html?v=20261229_101102" style="color:#fff;background:#2563eb;padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-1 (Faisal Hossain)</a>
+    <a href="div-2.html?v=20261229_101102" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-2 (Faruk Akanda)</a>
+    <a href="div-3.html?v=20261229_101102" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-3 (Salahdin Osman)</a>
+    <a href="div-4.html?v=20261229_101102" style="color:#fff;background:rgba(255,255,255,0.1);padding:4px 11px;border-radius:999px;font-size:0.78rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,0.2);">DIV-4 (Ashrafuzzaman)</a>
   </div>
 
 
@@ -171,12 +171,12 @@
   <main>
     <!-- MASTER KPI BAR -->
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label" id="lblKpiPipe">Active Live Pipeline</div><div class="kpi-value" id="kpiPipeTop">1,103</div><div class="kpi-sub" id="subPipeTop">Initial: 1,192 | 81 DSE / 25 DSM</div></div>
-      <div class="kpi-card"><div class="kpi-label" id="lblKpiRet">DEC MTD Net Retail</div><div class="kpi-value" id="kpiRetTop">171</div><div class="kpi-sub" id="subRetTop">LMD / HD / Invoices</div></div>
-      <div class="kpi-card"><div class="kpi-label" id="lblKpiFy">FY 2026-27 YTD (Inq / Ret)</div><div class="kpi-value" id="kpiFyTop">6,340 / 1,523</div><div class="kpi-sub" id="subFyTop">Conversion: 24.0%</div></div>
-      <div class="kpi-card"><div class="kpi-label" id="lblKpiProj">Projected Month-End</div><div class="kpi-value" id="kpiProjTop">482</div><div class="kpi-sub" id="kpiProjSub">171 Actual + 311 Predicted</div></div>
-      <div class="kpi-card" id="kpiLossCard"><div class="kpi-label">PTEREX Actual Lost (All)</div><div class="kpi-value" id="kpiLossTop">133</div><div class="kpi-sub">HD: 12 | LMD: 121 | SUB5T: 0</div></div>
-      <div class="kpi-card"><div class="kpi-label" id="lblKpiFup">FY 2026-27 Follow-Ups</div><div class="kpi-value" id="kpiFupTop">70,753</div><div class="kpi-sub" id="subFupTop">DEC MTD National: 6,129</div></div>
+      <div class="kpi-card" onclick="drillDetail('dp-pipe','','','Active Live Pipeline')"><div class="kpi-label" id="lblKpiPipe">Active Live Pipeline</div><div class="kpi-value" id="kpiPipeTop">1,103</div><div class="kpi-sub" id="subPipeTop">Initial: 1,192 | 81 DSE / 25 DSM</div></div>
+      <div class="kpi-card" onclick="drillDetail('dp-retail','','','DEC MTD Net Retail')"><div class="kpi-label" id="lblKpiRet">DEC MTD Net Retail</div><div class="kpi-value" id="kpiRetTop">171</div><div class="kpi-sub" id="subRetTop">LMD / HD / Invoices</div></div>
+      <div class="kpi-card" onclick="drillDetail('dp-fy','','','FY 2026-27 YTD')"><div class="kpi-label" id="lblKpiFy">FY 2026-27 YTD (Inq / Ret)</div><div class="kpi-value" id="kpiFyTop">6,340 / 1,523</div><div class="kpi-sub" id="subFyTop">Conversion: 24.0%</div></div>
+      <div class="kpi-card" onclick="document.getElementById('sec-prediction').scrollIntoView({behavior:'smooth'})"><div class="kpi-label" id="lblKpiProj">Projected Month-End</div><div class="kpi-value" id="kpiProjTop">482</div><div class="kpi-sub" id="kpiProjSub">171 Actual + 311 Predicted</div></div>
+      <div class="kpi-card" id="kpiLossCard" onclick="document.getElementById('sec-lost-wrap').scrollIntoView({behavior:'smooth'})"><div class="kpi-label">PTEREX Actual Lost (All)</div><div class="kpi-value" id="kpiLossTop">133</div><div class="kpi-sub">HD: 12 | LMD: 121 | SUB5T: 0</div></div>
+      <div class="kpi-card" onclick="drillDetail('dp-fy','','','FY 2026-27 Follow-Ups')"><div class="kpi-label" id="lblKpiFup">FY 2026-27 Follow-Ups</div><div class="kpi-value" id="kpiFupTop">70,753</div><div class="kpi-sub" id="subFupTop">DEC MTD National: 6,129</div></div>
     </div>
 
     <!-- NATIONAL DIVISIONAL MATRIX -->
@@ -457,7 +457,7 @@
   </div>
 
   <script>
-    const BUILD_VERSION = '20261229_100435';
+    const BUILD_VERSION = '20261229_101102';
     const STORAGE_KEY = 'vecv_gh_DIV-1_v1';
     if (localStorage.getItem('vecv_build_ver') !== BUILD_VERSION) {
       Object.keys(localStorage).filter(k => k.startsWith('vecv_')).forEach(k => localStorage.removeItem(k));
@@ -841,6 +841,11 @@
         plugins: [ChartDataLabels],
         options: {
           indexAxis: isHoriz ? 'y' : 'x', responsive: true, maintainAspectRatio: false,
+          interaction: {
+            mode: ['pie','doughnut'].includes(chartType) ? 'nearest' : 'index',
+            axis: isHoriz ? 'y' : 'x',
+            intersect: ['pie','doughnut'].includes(chartType)
+          },
           layout: { padding: { top: 22, right: isHoriz ? 32 : 12 } },
           scales: ['pie','doughnut'].includes(chartType) ? {} : {
             x:{stacked, ticks:{autoSkip:false, color:txtColor}, grid:{color:gridColor}},
